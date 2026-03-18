@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页内容抓取系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --danger: #e63946;
+            --warning: #fca311;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            color: var(--dark);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+        
+        input, select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: var(--gray);
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #3aa8d0;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #d32f3a;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .result-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .preview-area {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: var(--light);
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .database-section {
+            margin-top: 2rem;
+        }
+        
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .database-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background: rgba(252, 163, 17, 0.15);
+            color: var(--warning);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(67, 97, 238, 0.2);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background: rgba(76, 201, 240, 0.15);
+            border: 1px solid var(--success);
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background: rgba(230, 57, 70, 0.15);
+            border: 1px solid var(--danger);
+            color: #721c24;
+        }
+        
+        @media (max-width: 768px) {
+            .card {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .result-header, .database-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>网页内容抓取系统</h1>
+            <p class="subtitle">输入网页地址，抓取内容并保存到数据库中。支持查看抓取记录和内容预览。</p>
+        </header>
+        
+        <div class="card input-section">
+            <div class="form-group">
+                <label for="url">网页地址</label>
+                <input type="url" id="url" placeholder="https://example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="content-type">内容类型</label>
+                <select id="content-type">
+                    <option value="full">完整网页内容</option>
+                    <option value="text">仅文本内容</option>
+                    <option value="title">仅标题</option>
+                </select>
+            </div>
+            
+            <div class="actions">
+                <button class="btn" id="fetch-btn">
+                    <i class="fas fa-spider"></i> 抓取网页内容
+                </button>
+                <button class="btn btn-secondary" id="clear-btn">
+                    <i class="fas fa-eraser"></i> 清除输入
+                </button>
+            </div>
+        </div>
+        
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>正在抓取网页内容，请稍候...</p>
+        </div>
+        
+        <div class="alert alert-success" id="success-alert">
+            <i class="fas fa-check-circle"></i> 网页内容已成功抓取并保存到数据库！
+        </div>
+        
+        <div class="alert alert-danger" id="error-alert">
+            <i class="fas fa-exclamation-circle"></i> 抓取过程中出现错误，请检查URL或稍后重试。
+        </div>
+        
+        <div class="card result-section" id="result-section">
+            <div class="result-header">
+                <h2 class="result-title">抓取结果预览</h2>
+                <div class="actions">
+                    <button class="btn btn-success" id="save-btn">
+                        <i class="fas fa-save"></i> 保存到数据库
+                    </button>
+                    <button class="btn btn-secondary" id="close-preview-btn">
+                        <i class="fas fa-times"></i> 关闭预览
+                    </button>
+                </div>
+            </div>
+            
+            <div class="preview-area" id="preview-content">
+                <!-- 预览内容将在这里显示 -->
+            </div>
+            
+            <div class="preview-info">
+                <p><strong>URL:</strong> <span id="preview-url"></span></p>
+                <p><strong>抓取时间:</strong> <span id="preview-time"></span></p>
+                <p><strong>内容长度:</strong> <span id="preview-length"></span> 字符</p>
+            </div>
+        </div>
+        
+        <div class="card database-section">
+            <div class="database-header">
+                <h2 class="database-title">数据库记录</h2>
+                <button class="btn btn-secondary" id="refresh-db-btn">
+                    <i class="fas fa-sync-alt"></i> 刷新记录
+                </button>
+            </div>
+            
+            <div id="database-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>URL</th>
+                            <th>抓取时间</th>
+                            <th>内容长度</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-records">
+                        <!-- 数据库记录将在这里显示 -->
+                    </tbody>
+                </table>
+                
+                <div class="empty-state" id="empty-db">
+                    <i class="fas fa-database"></i>
+                    <h3>暂无记录</h3>
+                    <p>抓取的网页内容将显示在这里</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const urlInput = document.getElementById('url');
+            const fetchBtn = document.getElementById('fetch-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const closePreviewBtn = document.getElementById('close-preview-btn');
+            const refreshDbBtn = document.getElementById('refresh-db-btn');
+            const loader = document.getElementById('loader');
+            const successAlert = document.getElementById('success-alert');
+            const errorAlert = document.getElementById('error-alert');
+            const resultSection = document.getElementById('result-section');
+            const previewContent = document.getElementById('preview-content');
+            const previewUrl = document.getElementById('preview-url');
+            const previewTime = document.getElementById('preview-time');
+            const previewLength = document.getElementById('preview-length');
+            const dbRecords = document.getElementById('db-records');
+            const emptyDb = document.getElementById('empty-db');
+            
+            // 模拟数据库
+            let database = JSON.parse(localStorage.getItem('webScraperDB')) || [];
+            let currentContent = null;
+            
+            // 初始化显示数据库记录
+            displayDatabaseRecords();
+            
+            // 抓取按钮点击事件
+            fetchBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showError('请输入有效的URL地址');
+                    return;
+                }
+                
+                // 显示加载动画
+                loader.style.display = 'block';
+                resultSection.style.display = 'none';
+                successAlert.style.display = 'none';
+                errorAlert.style.display = 'none';
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    fetchWebContent(url);
+                }, 1500);
+            });
+            
+            // 清除按钮点击事件
+            clearBtn.addEventListener('click', function() {
+                urlInput.value = '';
+                urlInput.focus();
+            });
+            
+            // 保存到数据库按钮点击事件
+            saveBtn.addEventListener('click', function() {
+                if (currentContent) {
+                    saveToDatabase(currentContent);
+                }
+            });
+            
+            // 关闭预览按钮点击事件
+            closePreviewBtn.addEventListener('click', function() {
+                resultSection.style.display = 'none';
+            });
+            
+            // 刷新数据库按钮点击事件
+            refreshDbBtn.addEventListener('click', function() {
+                displayDatabaseRecords();
+            });
+            
+            // 模拟抓取网页内容
+            function fetchWebContent(url) {
+                // 在实际应用中，这里应该通过后端API进行真正的网页抓取
+                // 这里我们只是模拟抓取过程
+                
+                const contentType = document.getElementById('content-type').value;
+                let content = '';
+                
+                // 根据选择的内容类型生成模拟内容
+                if (contentType === 'full') {
+                    content = `
+                        <h1>示例网页标题</h1>
+                        <p>这是从 ${url} 抓取的网页内容示例。</p>
+                        <p>在实际应用中，这里将显示真实的网页HTML内容。</p>
+                        <p>网页抓取系统可以提取文本、图片、链接等元素，并将其保存到数据库中供后续使用。</p>
+                        <p>这个功能对于内容聚合、数据分析、信息存档等场景非常有用。</p>
+                        <ul>
+                            <li>列表项 1</li>
+                            <li>列表项 2</li>
+                            <li>列表项 3</li>
+                        </ul>
+                    `;
+                } else if (contentType === 'text') {
+                    content = `这是从 ${url} 抓取的纯文本内容示例。在实际应用中，这里将显示真实的网页文本内容，不包含HTML标签。网页抓取系统可以提取文本、图片、链接等元素，并将其保存到数据库中供后续使用。这个功能对于内容聚合、数据分析、信息存档等场景非常有用。`;
+                } else {
+                    content = `示例网页标题 - ${url}`;
+                }
+                
+                // 隐藏加载动画
+                loader.style.display = 'none';
+                
+                // 显示结果
+                currentContent = {
+                    url: url,
+                    content: content,
+                    timestamp: new Date().toLocaleString(),
+                    length: content.length
+                };
+                
+                displayPreview(currentContent);
+            }
+            
+            // 显示预览内容
+            function displayPreview(content) {
+                previewUrl.textContent = content.url;
+                previewTime.textContent = content.timestamp;
+                previewLength.textContent = content.length;
+                
+                const contentType = document.getElementById('content-type').value;
+                if (contentType === 'title') {
+                    previewContent.innerHTML = `<h3>${content.content}</h3>`;
+                } else if (contentType === 'text') {
+                    previewContent.textContent = content.content;
+                } else {
+                    previewContent.innerHTML = content.content;
+                }
+                
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // 保存到数据库
+            function saveToDatabase(content) {
+                // 在实际应用中，这里应该通过API调用将数据保存到真实数据库
+                // 这里我们使用localStorage模拟数据库
+                
+                const record = {
+                    id: Date.now(),
+                    url: content.url,
+                    timestamp: content.timestamp,
+                    length: content.length,
+                    content: content.content
+                };
+                
+                database.unshift(record);
+                localStorage.setItem('webScraperDB', JSON.stringify(database));
+                
+                // 显示成功消息
+                successAlert.style.display = 'flex';
+                successAlert.scrollIntoView({ behavior: 'smooth' });
+                
+                // 更新数据库显示
+                displayDatabaseRecords();
+            }
+            
+            // 显示数据库记录
+            function displayDatabaseRecords() {
+                if (database.length === 0) {
+                    emptyDb.style.display = 'block';
+                    dbRecords.innerHTML = '';
+                    return;
+                }
+                
+                emptyDb.style.display = 'none';
+                
+                let recordsHTML = '';
+                database.forEach(record => {
+                    recordsHTML += `
+                        <tr>
+                            <td>${record.id}</td>
+                            <td>${record.url}</td>
+                            <td>${record.timestamp}</td>
+                            <td>${record.length} 字符</td>
+                            <td><span class="status status-success"><i class="fas fa-check"></i> 已保存</span></td>
+                            <td>
+                                <button class="btn btn-secondary view-record" data-id="${record.id}">
+                                    <i class="fas fa-eye"></i> 查看
+                                </button>
+                                <button class="btn btn-danger delete-record" data-id="${record.id}">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                dbRecords.innerHTML = recordsHTML;
+                
+                // 添加查看和删除按钮的事件监听器
+                document.querySelectorAll('.view-record').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        viewRecord(id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-record').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        deleteRecord(id);
+                    });
+                });
+            }
+            
+            // 查看记录
+            function viewRecord(id) {
+                const record = database.find(r => r.id === id);
+                if (record) {
+                    currentContent = record;
+                    displayPreview(record);
+                }
+            }
+            
+            // 删除记录
+            function deleteRecord(id) {
+                if (confirm('确定要删除这条记录吗？')) {
+                    database = database.filter(r => r.id !== id);
+                    localStorage.setItem('webScraperDB', JSON.stringify(database));
+                    displayDatabaseRecords();
+                }
+            }
+            
+            // 显示错误消息
+            function showError(message) {
+                errorAlert.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+                errorAlert.style.display = 'flex';
+                errorAlert.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>

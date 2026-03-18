@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七鳃鳗数据整理平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    
+        
+        /* AI助手小窗口样式 */
+        .ai-assistant {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .ai-assistant.minimized {
+            height: 60px;
+            width: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        
+        .ai-assistant.maximized {
+            width: 90%;
+            height: 90%;
+            top: 5%;
+            left: 5%;
+            bottom: auto;
+            right: auto;
+        }
+        
+        .ai-header {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .ai-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .ai-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .ai-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .ai-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .ai-message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .ai-message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .ai-message.assistant {
+            align-self: flex-start;
+            background: #f1f3f5;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .ai-input-area {
+            padding: 15px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .ai-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .ai-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 24px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+        
+        .ai-send {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ai-send:hover {
+            transform: scale(1.05);
+        }
+        
+        .ai-minimized-view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            cursor: pointer;
+        }
+        
+        .ai-minimized-view i {
+            font-size: 24px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 12px 16px;
+            background: #f1f3f5;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            width: fit-content;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6c757d;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+       
+        
+       
+        
+        
+    </style>
+</head>
+<body>
+    <link rel="stylesheet" href="css/index.css"> 
+    <!-- 海洋背景效果 -->
+    <div class="ocean-background"></div>
+    
+    <!-- 气泡效果 -->
+    <div class="bubbles">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="./分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="内部网页/基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="内部网页/基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="内部网页/转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="内部网页/基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="内部网页/有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="内部网页/基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="内部网页/基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="内部网页/细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="内部网页/细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="内部网页/单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="./分类学网页1.html" class="dropdown-item">宏联线分析</a>
+                        <a href="./分类学网页1.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="内部网页/转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="内部网页/单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="内部网页/转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="内部网页/单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="内部网页/数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="内部网页/数据网页.html" class="dropdown-item">数据</a>
+                        <a href="内部网页/数据网页.html" class="dropdown-item">用户教程</a>
+                        <a href="内部网页/常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="内部网页/DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主标题区域 -->
+    <section class="hero-section">
+        <div class="hero-content fade-in">
+            <div class="post-header">
+                <div class="post-category">
+                   
+                </div>
+                <h1>欢迎来到七鳃鳗数据整理平台</h1>
+                <p>探索七鳃鳗的奥秘，尽在我们精心构建的数据整理平台。这里是一个专注于海洋生物七鳃鳗的基因组学、转录组学和演化发生学研究的专业数据库。</p>
+                <a href="#content" class="cta-button">开始探索 <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 内容区域 -->
+    <section id="content" class="content-section">
+        <div class="container">
+            <div class="main-content">
+                <div class="article-content fade-in">
+                    <h2>欢迎来到七鳃鳗数据整理平台</h2>
+                    <p>探索七鳃鳗的奥秘，尽在我们精心构建的数据整理平台。欢迎来到七鳃鳗数据整理平台，这里是探索七鳃鳗奥秘的门户，一个专注于海洋生物七鳃鳗的基因组学、转录组学和演化发生学研究的专业数据库。</p>
+                    <p>我们的目标是为您提供一个全面、易于访问的资源库，让您能够轻松地挖掘和理解七鳃鳗这一独特海洋生物的复杂性我们致力于提供一个全面、易于访问的资源库，专注于七鳃鳗这一独特海洋生物的基因组学、转录组学和演化发生学研究。</p>
+                    <p>我们收集并整理了七鳃鳗的基因组数据，直观的导航和搜索功能，让您轻松找到所需的数据和信息。七鳃鳗作为一种古老而神秘的海洋生物，其独特的生物学特性和演化历史一直是科学研究的热点。</p>
+                    <p>我们的平台为您提供了一个宝贵的窗口，让您能够深入了解这一物种的基因多样性、转录组变化以及它们如何适应海洋环境的变化。</p>
+                    <p>我们相信科学应该是开放和易于公众接触的。七鳃鳗数据整理平台也致力于教育和公众参与，通过提供易于理解的信息和资源，让非专业背景的公众也能了解和欣赏七鳃鳗的科学价值。</p>
+                    <p>七鳃鳗，这一古老而神秘的海洋生物，其独特的生物学特性和演化历史一直是科学研究的热点。我们的平台为您提供了一个宝贵的窗口，让您能够深入了解这一物种的基因组学、转录组学和演化发生学研究。</p>
+                    <p>通过我们的平台，您可以探索七鳃鳗的基因多样性、转录组变化以及它们如何适应海洋环境的变化。</p>
+                    <img src="img/七鳃鳗图片1.jpg" alt="七鳃鳗" class="life-tree-image">
+                </div>
+                
+                <div class="sidebar">
+                    <section class="life-tree fade-in">
+                        <h2><i class="fas fa-tree"></i>七鳃鳗生命之树</h2>
+                        <img src="img/生命之树1.jpg" alt="七鳃鳗生命之树" class="life-tree-image">
+                        <div class="stats">
+                            <p><strong>21</strong> 门</p>
+                            <p><strong>2669</strong> 数据</p>
+                            <p><strong>40</strong> 基因组</p>
+                            <p><strong>1010</strong> 转录组</p>
+                            <p><strong>478</strong> 单元格类型</p>
+                            <p><strong>28</strong> 空间</p>
+                        </div>
+                    </section>
+                    
+                    <section class="news-updates fade-in">
+                        <h2><i class="fas fa-newspaper"></i>新闻和更新</h2>
+                        <ul>
+                            <li><strong>2024-07-01</strong> - 数据更新：新增了七鳃鳗的基因组数据，包括最新的基因测序结果。</li>
+                            <li><strong>2024-06-15</strong> - 研究进展：发布了关于七鳃鳗生命周期中基因表达变化的新研究。</li>
+                            <li><strong>2024-05-20</strong> - 工具更新：在线分析工具增加了新的功能，支持更复杂的数据查询。</li>
+                            <li><strong>2024-04-10</strong> - 社区活动：即将举办七鳃鳗数据科学研讨会，邀请了领域内的专家和研究者。</li>
+                            <li><strong>2024-03-05</strong> - 教育资源：新增了关于七鳃鳗生物学的教育资料和视频讲座。</li>
+                            <li><strong>2024-02-25</strong> - 合作项目：启动了与国际科研机构的合作项目，旨在全球范围内共享七鳃鳗数据。</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 图片展示区 -->
+    <div class="tupian">
+        <div class="decoration decoration-1tt"></div>
+        <div class="decoration decoration-2tt"></div>
+        
+        <div class="containertt">
+            <div class="section-titlett">
+                <h2>七鳃鳗研究图集</h2>
+                <div class="subtitlett">LAMPREY RESEARCH ATLAS</div>
+            </div>
+            
+            <div class="image-gallerytt">
+                <div class="gallery-itemtt">
+                    <div class="image-containertt">
+                        <img src="img/七鳃鳗图片.jpg" alt="七鳃鳗图片">
+                        <div class="image-overlaytt"></div>
+                    </div>
+                    <div class="item-contenttt">
+                        <div>
+                            <h3 class="item-titlett">七鳃鳗解剖结构</h3>
+                            <p class="item-desctt">展示七鳃鳗的详细解剖结构，包括其独特的七对鳃裂。</p>
+                        </div>
+                        <div class="item-footertt">
+                            <span class="item-pricett">研究资料</span>
+                            <button class="view-btntt">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-itemtt">
+                    <div class="image-containertt">
+                        <img src="img/七鳃鳗图片2.jpg" alt="七鳃鳗图片">
+                        <div class="image-overlaytt"></div>
+                    </div>
+                    <div class="item-contenttt">
+                        <div>
+                            <h3 class="item-titlett">基因组图谱</h3>
+                            <p class="item-desctt">七鳃鳗完整的基因组图谱，揭示其进化历史。</p>
+                        </div>
+                        <div class="item-footertt">
+                            <span class="item-pricett">研究资料</span>
+                            <button class="view-btntt">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-itemtt">
+                    <div class="image-containertt">
+                        <img src="img/七鳃鳗图片1.jpg" alt="七鳃鳗图片">
+                        <div class="image-overlaytt"></div>
+                    </div>
+                    <div class="item-contenttt">
+                        <div>
+                            <h3 class="item-titlett">生命周期研究</h3>
+                            <p class="item-desctt">七鳃鳗从幼体到成体的完整生命周期研究。</p>
+                        </div>
+                        <div class="item-footertt">
+                            <span class="item-pricett">研究资料</span>
+                            <button class="view-btntt">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+                
+               
+            </div>
+        </div>
+    </div>
+
+    <!-- 模块区域 -->
+    <section class="modules-section">
+        <div class="container">
+            <h2 class="section-title fade-in">数据探索模块</h2>
+            <div class="modules-grid">
+                <!-- 基因组模块 -->
+                <div class="module fade-in">
+                    <a href="分类学网页1.html">
+                        <div class="module-icon">
+                            <i class="fas fa-dna"></i>
+                        </div>
+                        <h3>基因组</h3>
+                        <p>探索七鳃鳗的基因组数据，了解基因结构和功能。</p>
+                    </a>
+                </div>
+                
+                <!-- 基因搜索模块 -->
+                <div class="module fade-in">
+                    <a href="内部网页/基因搜索网页.html">
+                        <div class="module-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>基因搜索</h3>
+                        <p>通过基因ID或名称搜索相关信息。</p>
+                    </a>
+                </div>
+                
+                <!-- 基因注释模块 -->
+                <div class="module fade-in">
+                    <a href="内部网页/基因注释网页.html">
+                        <div class="module-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <h3>基因注释</h3>
+                        <p>查看基因的功能注释和生物学意义。</p>
+                    </a>
+                </div>
+                
+                <!-- 转录组数据模块 -->
+                <div class="module fade-in">
+                    <a href="内部网页/转录组数据网页.html">
+                        <div class="module-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>转录组数据</h3>
+                        <p>获取转录组的详细数据和表达谱。</p>
+                    </a>
+                </div>
+                
+                <!-- 单细胞数据模块 -->
+                <div class="module fade-in">
+                    <a href="内部网页/单细胞数据网页.html">
+                        <div class="module-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <h3>单细胞数据</h3>
+                        <p>探索单细胞水平的基因表达数据。</p>
+                    </a>
+                </div>
+                
+                <!-- 空间转录组模块 -->
+                <div class="module fade-in">
+                    <a href="内部网页/空间转录组网页.html">
+                        <div class="module-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3>空间转录组</h3>
+                        <p>研究基因在组织空间中的表达模式。</p>
+                    </a>
+                </div>
+                
+                <!-- 演化发生学模块 -->
+                <div class="module fade-in">
+                    <a href="./分类学网页1.html">
+                        <div class="module-icon">
+                            <i class="fas fa-code-branch"></i>
+                        </div>
+                        <h3>演化发生学</h3>
+                        <p>探索七鳃鳗的演化历史和发育过程。</p>
+                    </a>
+                </div>
+                
+                <!-- 下载模块 -->
+                <div class="module fade-in">
+                    <a href="下载.html">
+                        <div class="module-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h3>数据下载</h3>
+                        <p>下载各种七鳃鳗相关数据和资源。</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI助手小窗口 -->
+    <div class="ai-assistant" id="aiAssistant">
+        <div class="ai-header">
+            <div class="ai-title">
+                <i class="fas fa-robot"></i>
+                <span>AI 研究助手</span>
+            </div>
+            <div class="ai-actions">
+                <button class="ai-btn" id="aiMinimize">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button class="ai-btn" id="aiMaximize">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="ai-btn" id="aiClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="ai-content">
+            <div class="ai-messages" id="aiMessages">
+                <div class="ai-message assistant">
+                    您好！我是七鳃鳗研究助手，有什么关于七鳃鳗的问题我可以帮您解答吗？
+                </div>
+            </div>
+            <div class="ai-input-area">
+                <div class="ai-input-wrapper">
+                    <textarea class="ai-input" id="aiInput" placeholder="输入您的问题..."></textarea>
+                    <button class="ai-send" id="aiSend">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-widget">
+                    <h4>关于我们</h4>
+                    <p>七鳃鳗数据平台致力于提供全面、准确的七鳃鳗基因组学、转录组学和演化发生学数据资源。</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="footer-widget">
+                    <h4>联系我们</h4>
+                    <address>中国·辽宁</address>
+                    <p>2893625003@qq.com</p>
+                    <p>电话: +86 XXX-XXXX-XXXX</p>
+                </div>
+                <div class="footer-widget">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="#">网站地图</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">使用条款</a></li>
+                        <li><a href="#">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-widget">
+                    <h4>订阅更新</h4>
+                    <p>订阅我们的新闻通讯，获取最新的七鳃鳗研究进展和数据更新。</p>
+                    <form class="subscribe-form">
+                        <input type="email" placeholder="输入您的邮箱">
+                        <button type="submit">订阅</button>
+                    </form>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 七鳃鳗数据网站. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // AI助手功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const aiAssistant = document.getElementById('aiAssistant');
+            const aiMinimize = document.getElementById('aiMinimize');
+            const aiMaximize = document.getElementById('aiMaximize');
+            const aiClose = document.getElementById('aiClose');
+            const aiMessages = document.getElementById('aiMessages');
+            const aiInput = document.getElementById('aiInput');
+            const aiSend = document.getElementById('aiSend');
+            
+            let isMinimized = false;
+            let isMaximized = false;
+            
+            // 设置API密钥 - 请替换为您的实际API密钥
+            const API_KEY = "sk-5ad3ae9b5495446796e14fce0522352c";
+            const API_URL = "https://api.deepseek.com/chat/completions";
+            
+            // 最小化AI助手
+            aiMinimize.addEventListener('click', function() {
+                if (isMaximized) return;
+                
+                isMinimized = !isMinimized;
+                
+                if (isMinimized) {
+                    aiAssistant.classList.add('minimized');
+                    // 创建最小化视图
+                    const minimizedView = document.createElement('div');
+                    minimizedView.className = 'ai-minimized-view';
+                    minimizedView.innerHTML = '<i class="fas fa-robot"></i>';
+                    minimizedView.addEventListener('click', function() {
+                        aiAssistant.classList.remove('minimized');
+                        isMinimized = false;
+                        minimizedView.remove();
+                    });
+                    aiAssistant.appendChild(minimizedView);
+                } else {
+                    aiAssistant.classList.remove('minimized');
+                    const minimizedView = document.querySelector('.ai-minimized-view');
+                    if (minimizedView) minimizedView.remove();
+                }
+            });
+            
+            // 最大化AI助手
+            aiMaximize.addEventListener('click', function() {
+                if (isMinimized) return;
+                
+                isMaximized = !isMaximized;
+                
+                if (isMaximized) {
+                    aiAssistant.classList.add('maximized');
+                    aiMaximize.innerHTML = '<i class="fas fa-compress"></i>';
+                } else {
+                    aiAssistant.classList.remove('maximized');
+                    aiMaximize.innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            });
+            
+            // 关闭AI助手
+            aiClose.addEventListener('click', function() {
+                aiAssistant.style.display = 'none';
+            });
+            
+            // 发送消息
+            aiSend.addEventListener('click', sendMessage);
+            aiInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            async function sendMessage() {
+                const message = aiInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage('user', message);
+                aiInput.value = '';
+                
+                // 显示加载状态
+                showTypingIndicator();
+                
+                try {
+                    // 准备API请求
+                    const requestBody = {
+                        model: 'deepseek-chat',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一个七鳃鳗研究助手，专门回答关于七鳃鳗的生物学、基因组学、转录组学和演化发生学方面的问题。请提供准确、专业的回答。'
+                            },
+                            {
+                                role: 'user',
+                                content: message
+                            }
+                        ],
+                        stream: false
+                    };
+                    
+                    // 发送API请求
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${API_KEY}`
+                        },
+                        body: JSON.stringify(requestBody)
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`API请求失败: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // 添加AI回复
+                    if (data.choices && data.choices[0]) {
+                        addMessage('assistant', data.choices[0].message.content);
+                    } else {
+                        throw new Error('API返回了无效的响应');
+                    }
+                    
+                } catch (error) {
+                    console.error('API调用失败:', error);
+                    addMessage('assistant', `抱歉，我遇到了一个错误：${error.message}。请检查您的API密钥或网络连接。`);
+                } finally {
+                    // 隐藏加载状态
+                    hideTypingIndicator();
+                }
+            }
+            
+            function addMessage(role, content) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `ai-message ${role}`;
+                messageEl.textContent = content;
+                aiMessages.appendChild(messageEl);
+                aiMessages.scrollTop = aiMessages.scrollHeight;
+            }
+            
+            function showTypingIndicator() {
+                const typingEl = document.createElement('div');
+                typingEl.className = 'typing-indicator';
+                typingEl.innerHTML = `
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                `;
+                aiMessages.appendChild(typingEl);
+                aiMessages.scrollTop = aiMessages.scrollHeight;
+            }
+            
+            function hideTypingIndicator() {
+                const typingEl = document.querySelector('.typing-indicator');
+                if (typingEl) typingEl.remove();
+            }
+            
+            // 页面滚动动画效果
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            const fadeInOnScroll = function() {
+                fadeElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.style.opacity = "1";
+                        element.style.transform = "translateY(0)";
+                    }
+                });
+            };
+            
+            // 初始设置
+            fadeElements.forEach(element => {
+                element.style.opacity = "0";
+                element.style.transform = "translateY(30px)";
+                element.style.transition = "opacity 0.8s ease, transform 0.8s ease";
+            });
+            
+            // 监听滚动事件
+            window.addEventListener('scroll', fadeInOnScroll);
+            fadeInOnScroll(); // 初始检查
+            
+            // 导航栏滚动效果
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 100) {
+                    navbar.style.background = "rgba(10, 38, 71, 0.95)";
+                    navbar.style.boxShadow = "0 4px 30px rgba(0, 0, 0, 0.4)";
+                } else {
+                    navbar.style.background = "rgba(10, 38, 71, 0.85)";
+                    navbar.style.boxShadow = "0 4px 30px rgba(0, 0, 0, 0.3)";
+                }
+            });
+            
+            // 移动端菜单切换
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navbarNav = document.querySelector('.navbar-nav');
+            
+            menuToggle.addEventListener('click', function() {
+                navbarNav.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

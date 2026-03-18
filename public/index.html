@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能内容抓取系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8A84FF;
+            --primary-dark: #5752D4;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --light: #F8F9FF;
+            --light-gray: #F0F2F8;
+            --medium-gray: #E2E6F0;
+            --dark: #2D3748;
+            --text: #4A5568;
+            --success: #4ADE80;
+            --warning: #FBBF24;
+            --danger: #EF4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #F8F9FF 0%, #F0F2F8 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            color: var(--text);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 装饰性背景元素 */
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            z-index: -1;
+        }
+        
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: -100px;
+            right: -100px;
+        }
+        
+        .circle-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary);
+            bottom: 50px;
+            left: -50px;
+        }
+        
+        .circle-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--accent);
+            top: 50%;
+            left: 10%;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .header-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .decoration-icon {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.1);
+            border: 1px solid var(--medium-gray);
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            transition: all 0.4s ease;
+            border: 1px solid var(--medium-gray);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        input, select {
+            padding: 1rem 1.2rem 1rem 3rem;
+            background: white;
+            border: 1px solid var(--medium-gray);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            color: var(--text);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+            width: 100%;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+        
+        input::placeholder {
+            color: var(--text);
+            opacity: 0.5;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: none;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--light);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #22C55E 100%);
+            box-shadow: 0 5px 15px rgba(74, 222, 128, 0.2);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 8px 20px rgba(74, 222, 128, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #DC2626 100%);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.2);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .preview-area {
+            border: 1px solid var(--medium-gray);
+            border-radius: 15px;
+            padding: 1.8rem;
+            background: var(--light);
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1.8rem;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .preview-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .preview-area::-webkit-scrollbar-track {
+            background: var(--light-gray);
+            border-radius: 10px;
+        }
+        
+        .preview-area::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        .database-section {
+            margin-top: 2.5rem;
+        }
+        
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+        
+        .database-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.2rem;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        }
+        
+        th, td {
+            padding: 1.2rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+        
+        th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.05rem;
+        }
+        
+        tr {
+            transition: all 0.3s ease;
+        }
+        
+        tr:hover {
+            background: rgba(108, 99, 255, 0.03);
+        }
+        
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: rgba(74, 222, 128, 0.15);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--warning);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: var(--medium-gray);
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            color: var(--text);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(108, 99, 255, 0.2);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            padding: 1.2rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.8rem;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .alert-success {
+            background: rgba(74, 222, 128, 0.1);
+            border-left-color: var(--success);
+            color: #166534;
+        }
+        
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger);
+            color: #991B1B;
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .shape {
+            position: absolute;
+            opacity: 0.03;
+        }
+        
+        .shape-1 {
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--primary);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            top: 10%;
+            left: 5%;
+            animation: float 20s infinite linear;
+        }
+        
+        .shape-2 {
+            width: 150px;
+            height: 150px;
+            border: 3px solid var(--secondary);
+            border-radius: 50%;
+            bottom: 10%;
+            right: 5%;
+            animation: float 25s infinite linear reverse;
+        }
+        
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            border: 3px solid var(--accent);
+            border-radius: 20% 80% 80% 20% / 20% 20% 80% 80%;
+            top: 60%;
+            left: 10%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            50% {
+                transform: translate(20px, 20px) rotate(180deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .card {
+                padding: 2rem 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2.3rem;
+            }
+            
+            .header-decoration {
+                display: none;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .result-header, .database-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 装饰性背景元素 -->
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+    <div class="decoration-circle circle-3"></div>
+    
+    <!-- 浮动形状 -->
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>智能内容抓取系统</h1>
+            <p class="subtitle">优雅地获取、管理和分析网页内容。支持多种内容类型和高级数据管理功能。</p>
+            
+            <div class="header-decoration">
+                <div class="decoration-icon">
+                    <i class="fas fa-spider"></i>
+                </div>
+                <div class="decoration-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="decoration-icon">
+                    <i class="fas fa-cloud-download-alt"></i>
+                </div>
+                <div class="decoration-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+            </div>
+        </header>
+        
+        <div class="card input-section">
+            <div class="form-group">
+                <label for="url"><i class="fas fa-link"></i> 目标网页地址</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-globe input-icon"></i>
+                    <input type="url" id="url" placeholder="https://example.com" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="content-type"><i class="fas fa-filter"></i> 内容提取模式</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-cogs input-icon"></i>
+                    <select id="content-type">
+                        <option value="full">完整网页内容</option>
+                        <option value="text">仅文本内容</option>
+                        <option value="title">仅标题</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="btn" id="fetch-btn">
+                    <i class="fas fa-cloud-download-alt"></i> 提取内容
+                </button>
+                <button class="btn btn-secondary" id="clear-btn">
+                    <i class="fas fa-eraser"></i> 清除输入
+                </button>
+            </div>
+        </div>
+        
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>正在提取网页内容，请稍候...</p>
+        </div>
+        
+        <div class="alert alert-success" id="success-alert">
+            <i class="fas fa-check-circle"></i> <span id="success-message"></span>
+        </div>
+        
+        <div class="alert alert-danger" id="error-alert">
+            <i class="fas fa-exclamation-circle"></i> <span id="error-message"></span>
+        </div>
+        
+        <div class="card result-section" id="result-section">
+            <div class="result-header">
+                <h2 class="result-title"><i class="fas fa-eye"></i> 内容预览</h2>
+                <div class="actions">
+                    <button class="btn btn-success" id="save-btn">
+                        <i class="fas fa-save"></i> 保存到数据库
+                    </button>
+                    <button class="btn btn-secondary" id="close-preview-btn">
+                        <i class="fas fa-times"></i> 关闭预览
+                    </button>
+                </div>
+            </div>
+            
+            <div class="preview-area" id="preview-content">
+                <!-- 预览内容将在这里显示 -->
+            </div>
+            
+            <div class="preview-info">
+                <p><strong>目标URL:</strong> <span id="preview-url"></span></p>
+                <p><strong>抓取时间:</strong> <span id="preview-time"></span></p>
+                <p><strong>内容长度:</strong> <span id="preview-length"></span> 字符</p>
+            </div>
+        </div>
+        
+        <div class="card database-section">
+            <div class="database-header">
+                <h2 class="database-title"><i class="fas fa-database"></i> 数据存储</h2>
+                <button class="btn btn-secondary" id="refresh-db-btn">
+                    <i class="fas fa-sync-alt"></i> 刷新记录
+                </button>
+            </div>
+            
+            <div id="database-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>URL</th>
+                            <th>抓取时间</th>
+                            <th>内容长度</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="db-records">
+                        <!-- 数据库记录将在这里显示 -->
+                    </tbody>
+                </table>
+                
+                <div class="empty-state" id="empty-db">
+                    <i class="fas fa-database"></i>
+                    <h3>暂无数据记录</h3>
+                    <p>抓取的网页内容将显示在这里</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 根据您的后端部署位置调整
+        const API_BASE_URL = 'http://localhost:3000';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const urlInput = document.getElementById('url');
+            const fetchBtn = document.getElementById('fetch-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const closePreviewBtn = document.getElementById('close-preview-btn');
+            const refreshDbBtn = document.getElementById('refresh-db-btn');
+            const loader = document.getElementById('loader');
+            const successAlert = document.getElementById('success-alert');
+            const errorAlert = document.getElementById('error-alert');
+            const successMessage = document.getElementById('success-message');
+            const errorMessage = document.getElementById('error-message');
+            const resultSection = document.getElementById('result-section');
+            const previewContent = document.getElementById('preview-content');
+            const previewUrl = document.getElementById('preview-url');
+            const previewTime = document.getElementById('preview-time');
+            const previewLength = document.getElementById('preview-length');
+            const dbRecords = document.getElementById('db-records');
+            const emptyDb = document.getElementById('empty-db');
+            
+            let currentContent = null;
+            
+            // 初始化显示数据库记录
+            loadDatabaseRecords();
+            
+            // 抓取按钮点击事件
+            fetchBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showError('请输入有效的URL地址');
+                    return;
+                }
+                
+                // 显示加载动画
+                loader.style.display = 'block';
+                resultSection.style.display = 'none';
+                successAlert.style.display = 'none';
+                errorAlert.style.display = 'none';
+                
+                // 发送请求到后端API
+                fetch(`${API_BASE_URL}/scrape`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        url: url,
+                        contentType: document.getElementById('content-type').value
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // 隐藏加载动画
+                    loader.style.display = 'none';
+                    
+                    if (data.error) {
+                        showError(data.error);
+                        return;
+                    }
+                    
+                    // 显示结果
+                    currentContent = data;
+                    displayPreview(currentContent);
+                    
+                    // 显示成功消息
+                    showSuccess('网页内容已成功抓取！');
+                    
+                    // 更新数据库记录显示
+                    loadDatabaseRecords();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loader.style.display = 'none';
+                    showError('抓取过程中出现错误，请检查URL或稍后重试。');
+                });
+            });
+            
+            // 清除按钮点击事件
+            clearBtn.addEventListener('click', function() {
+                urlInput.value = '';
+                urlInput.focus();
+            });
+            
+            // 保存到数据库按钮点击事件
+            saveBtn.addEventListener('click', function() {
+                if (currentContent) {
+                    saveToDatabase(currentContent);
+                }
+            });
+            
+            // 关闭预览按钮点击事件
+            closePreviewBtn.addEventListener('click', function() {
+                resultSection.style.display = 'none';
+            });
+            
+            // 刷新数据库按钮点击事件
+            refreshDbBtn.addEventListener('click', function() {
+                loadDatabaseRecords();
+            });
+            
+            // 从后端API加载数据库记录
+            function loadDatabaseRecords() {
+                fetch(`${API_BASE_URL}/records`)
+                    .then(response => response.json())
+                    .then(records => {
+                        displayDatabaseRecords(records);
+                    })
+                    .catch(error => {
+                        console.error('Error loading records:', error);
+                        showError('加载数据库记录时出错');
+                    });
+            }
+            
+            // 保存到数据库
+            function saveToDatabase(content) {
+                fetch(`${API_BASE_URL}/records`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(content)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showError(data.error);
+                        return;
+                    }
+                    
+                    // 显示成功消息
+                    showSuccess('网页内容已成功保存到数据库！');
+                    
+                    // 更新数据库显示
+                    loadDatabaseRecords();
+                })
+                .catch(error => {
+                    console.error('Error saving to database:', error);
+                    showError('保存到数据库时出错');
+                });
+            }
+            
+            // 显示数据库记录
+            function displayDatabaseRecords(records) {
+                if (!records || records.length === 0) {
+                    emptyDb.style.display = 'block';
+                    dbRecords.innerHTML = '';
+                    return;
+                }
+                
+                emptyDb.style.display = 'none';
+                
+                let recordsHTML = '';
+                records.forEach(record => {
+                    recordsHTML += `
+                        <tr>
+                            <td>${record.id}</td>
+                            <td>${record.url}</td>
+                            <td>${record.timestamp}</td>
+                            <td>${record.length} 字符</td>
+                            <td><span class="status status-success"><i class="fas fa-check"></i> 已保存</span></td>
+                            <td>
+                                <button class="btn btn-secondary view-record" data-id="${record.id}">
+                                    <i class="fas fa-eye"></i> 查看
+                                </button>
+                                <button class="btn btn-danger delete-record" data-id="${record.id}">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                dbRecords.innerHTML = recordsHTML;
+                
+                // 添加查看和删除按钮的事件监听器
+                document.querySelectorAll('.view-record').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        viewRecord(id);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-record').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        deleteRecord(id);
+                    });
+                });
+            }
+            
+            // 查看记录
+            function viewRecord(id) {
+                fetch(`${API_BASE_URL}/records/${id}`)
+                    .then(response => response.json())
+                    .then(record => {
+                        currentContent = record;
+                        displayPreview(record);
+                    })
+                    .catch(error => {
+                        console.error('Error viewing record:', error);
+                        showError('查看记录时出错');
+                    });
+            }
+            
+            // 删除记录
+            function deleteRecord(id) {
+                if (confirm('确定要删除这条记录吗？')) {
+                    fetch(`${API_BASE_URL}/records/${id}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            showError(data.error);
+                            return;
+                        }
+                        
+                        showSuccess('记录已成功删除');
+                        loadDatabaseRecords();
+                    })
+                    .catch(error => {
+                        console.error('Error deleting record:', error);
+                        showError('删除记录时出错');
+                    });
+                }
+            }
+            
+            // 显示预览内容
+            function displayPreview(content) {
+                previewUrl.textContent = content.url;
+                previewTime.textContent = content.timestamp;
+                previewLength.textContent = content.length;
+                
+                const contentType = document.getElementById('content-type').value;
+                if (contentType === 'title') {
+                    previewContent.innerHTML = `<h3>${content.content}</h3>`;
+                } else if (contentType === 'text') {
+                    previewContent.textContent = content.content;
+                } else {
+                    previewContent.innerHTML = content.content;
+                }
+                
+                resultSection.style.display = 'block';
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // 显示成功消息
+            function showSuccess(message) {
+                successMessage.textContent = message;
+                successAlert.style.display = 'flex';
+                successAlert.scrollIntoView({ behavior: 'smooth' });
+                
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    successAlert.style.display = 'none';
+                }, 3000);
+            }
+            
+            // 显示错误消息
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorAlert.style.display = 'flex';
+                errorAlert.scrollIntoView({ behavior: 'smooth' });
+                
+                // 5秒后自动隐藏
+                setTimeout(() => {
+                    errorAlert.style.display = 'none';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

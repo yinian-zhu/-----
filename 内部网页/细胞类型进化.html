@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七鳃鳗演化发生学与细胞类型进化</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1f36;
+            --secondary: #3a86ff;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #0d1117;
+            --transition: all 0.3s ease;
+            --gradient: linear-gradient(135deg, #3a86ff 0%, #6f42c1 100%);
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --hover-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--dark), #1a1f36);
+            color: white;
+            padding: 4rem 0 6rem;
+            position: relative;
+            overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+             padding-top: 100px; /* 顶部内边距 */
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo i {
+            font-size: 3rem;
+            margin-right: 1.5rem;
+            color: var(--secondary);
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            background: linear-gradient(to right, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin-bottom: 2rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        
+        .header-cta {
+            display: inline-block;
+            padding: 0.8rem 1.8rem;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.4);
+        }
+        
+        .header-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(58, 134, 255, 0.6);
+        }
+        
+        .hero-image {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 400px;
+            opacity: 0.7;
+            z-index: 1;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 3rem;
+            margin-bottom: 3rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient);
+        }
+        
+        .section:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.2);
+            display: inline-block;
+        }
+        
+        .section-content {
+            font-size: 1.1rem;
+            color: #444;
+        }
+        
+        .section-content p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: var(--gradient);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+            border-radius: 10px;
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-content {
+            padding: 25px;
+            background-color: white;
+            position: relative;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: var(--transition);
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .timeline-content h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .timeline-content::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: var(--gradient);
+            border: 4px solid white;
+            top: 25px;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content::after {
+            right: -16px;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content::after {
+            left: -16px;
+        }
+        
+        .cell-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .cell-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--secondary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cell-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+        }
+        
+        .cell-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .cell-card h3 {
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        
+        .cell-card h3 i {
+            margin-right: 12px;
+            color: var(--secondary);
+            background: rgba(58, 134, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .phylogenetic-tree {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .tree-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            position: relative;
+        }
+        
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tree-organism {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: var(--transition);
+        }
+        
+        .tree-organism:hover {
+            transform: scale(1.1);
+        }
+        
+        .lamprey { 
+            background: linear-gradient(135deg, #3a86ff, #6f42c1);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.4);
+        }
+        .shark { 
+            background: linear-gradient(135deg, #20c997, #0ca678);
+            box-shadow: 0 5px 15px rgba(32, 201, 151, 0.4);
+        }
+        .human { 
+            background: linear-gradient(135deg, #e83e8c, #d63384);
+            box-shadow: 0 5px 15px rgba(232, 62, 140, 0.4);
+        }
+        .amphioxus { 
+            background: linear-gradient(135deg, #ff922b, #fd7e14);
+            box-shadow: 0 5px 15px rgba(255, 146, 43, 0.4);
+        }
+        
+        .tree-line {
+            flex-grow: 1;
+            height: 3px;
+            background: var(--gradient);
+            margin: 0 10px;
+            position: relative;
+        }
+        
+        .tree-line::after {
+            content: '▶';
+            position: absolute;
+            right: -10px;
+            top: -8px;
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+        
+        .research-highlights {
+            background: linear-gradient(135deg, #1a1f36 0%, #0d1117 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .research-highlights::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="%233a86ff" opacity="0.05"><circle cx="50" cy="50" r="2"/></svg>');
+            background-size: 30px 30px;
+        }
+        
+        .research-highlights .section-title {
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .highlight-card {
+            background: rgba(255,255,255,0.08);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: var(--transition);
+        }
+        
+        .highlight-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
+        .highlight-card h3 {
+            color: var(--secondary);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+        
+        .highlight-card h3 i {
+            margin-right: 12px;
+            background: rgba(58, 134, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 4rem;
+            clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .footer-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .references {
+            margin-top: 2rem;
+            font-size: 0.95rem;
+            color: #bbb;
+            line-height: 1.8;
+            text-align: left;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .references p {
+            margin-bottom: 0.8rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-image {
+                display: none;
+            }
+            
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .timeline-content::after {
+                left: 19px !important;
+            }
+            
+            .tree-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tree-node {
+                margin: 20px 0;
+            }
+            
+            .tree-line {
+                width: 3px;
+                height: 40px;
+                margin: 10px 0;
+            }
+            
+            .tree-line::after {
+                content: '▼';
+                right: -8px;
+                top: auto;
+                bottom: -15px;
+            }
+        }
+
+
+         
+        /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+        </style>
+      </head>
+   
+
+
+      <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-dna"></i>
+                <div>
+                    <h1>七鳃鳗演化发生学与细胞类型进化</h1>
+                    <p class="subtitle">探索脊椎动物起源的关键环节：七鳃鳗的细胞类型演化与发育机制</p>
+                    <a href="#intro" class="header-cta">探索研究</a>
+                </div>
+            </div>
+        </div>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Cpath d='M50,150 Q150,50 250,150 T450,150' stroke='%233a86ff' stroke-width='4' fill='none' stroke-dasharray='10,5'/%3E%3Ccircle cx='50' cy='150' r='8' fill='%233a86ff'/%3E%3Ccircle cx='150' cy='50' r='8' fill='%233a86ff'/%3E%3Ccircle cx='250' cy='150' r='8' fill='%233a86ff'/%3E%3Ccircle cx='350' cy='150' r='8' fill='%233a86ff'/%3E%3C/svg%3E" alt="Evolutionary Path" class="hero-image">
+    </header>
+    
+    <div class="container">
+        <section class="section" id="intro">
+            <h2 class="section-title">引言：七鳃鳗的演化地位</h2>
+            <div class="section-content">
+                <p>七鳃鳗（Lamprey）作为现存最原始的脊椎动物之一，属于圆口纲（Cyclostomata），与盲鳗共同构成了无颌类脊椎动物。它们在约5亿年前的寒武纪时期从脊椎动物主干上分化出来，保留了大量祖先特征，为我们理解脊椎动物的起源和早期演化提供了关键窗口。</p>
+                <p>七鳃鳗具有独特的生物学特征：无上下颌、具有吸盘状口部、7对鳃囊、软骨骨骼以及复杂的生命周期（包括长达数年的幼体期和短暂的成体期）。这些特征使其成为研究脊椎动物细胞类型演化、免疫系统起源和神经发育的理想模型生物。</p>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2 class="section-title">七鳃鳗在脊椎动物演化树中的位置</h2>
+            <div class="phylogenetic-tree">
+                <p>七鳃鳗位于脊椎动物演化树的基部，是连接无脊椎动物与有颌脊椎动物的关键环节</p>
+                <div class="tree-container">
+                    <div class="tree-node">
+                        <div class="tree-organism amphioxus">文昌鱼<br>(头索动物)</div>
+                    </div>
+                    <div class="tree-line"></div>
+                    <div class="tree-node">
+                        <div class="tree-organism lamprey">七鳃鳗<br>(无颌类)</div>
+                    </div>
+                    <div class="tree-line"></div>
+                    <div class="tree-node">
+                        <div class="tree-organism shark">鲨鱼<br>(软骨鱼)</div>
+                    </div>
+                    <div class="tree-line"></div>
+                    <div class="tree-node">
+                        <div class="tree-organism human">人类<br>(硬骨鱼/四足类)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2 class="section-title">七鳃鳗细胞类型演化的关键发现</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2004年</h3>
+                        <p>首次完成七鳃鳗基因组测序，揭示其与有颌脊椎动物共享大量同源基因</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2011年</h3>
+                        <p>发现七鳃鳗具有独特的适应性免疫系统，使用可变淋巴细胞受体(VLRs)而非抗体</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2018年</h3>
+                        <p>单细胞测序技术揭示七鳃鳗神经嵴细胞的原始特征，为理解脊椎动物头部演化提供线索</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>2022年</h3>
+                        <p>比较转录组学研究发现七鳃鳗与有颌类共享核心细胞类型，但调控网络存在显著差异</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2 class="section-title">关键细胞类型进化分析</h2>
+            <div class="cell-types">
+                <div class="cell-card">
+                    <h3><i class="fas fa-brain"></i> 神经嵴细胞</h3>
+                    <p>七鳃鳗神经嵴细胞具有迁移和分化能力，但缺乏形成复杂颅面结构的能力，表明神经嵴细胞的演化是脊椎动物头部复杂化的关键步骤。</p>
+                </div>
+                <div class="cell-card">
+                    <h3><i class="fas fa-shield-alt"></i> 免疫细胞</h3>
+                    <p>七鳃鳗使用基于亮氨酸-rich重复序列的VLR系统进行适应性免疫，而非有颌类的抗体系统，展示了免疫系统演化的替代路径。</p>
+                </div>
+                <div class="cell-card">
+                    <h3><i class="fas fa-heart"></i> 心肌细胞</h3>
+                    <p>七鳃鳗心肌细胞表达保守的转录因子网络，但电生理特性更接近无脊椎动物，揭示了心脏演化过程中的功能转变。</p>
+                </div>
+                <div class="cell-card">
+                    <h3><i class="fas fa-bone"></i> 软骨细胞</h3>
+                    <p>七鳃鳗软骨基质成分与有颌类存在差异，缺乏II型胶原蛋白，表明脊椎动物矿化骨骼的演化发生在无颌类分化之后。</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="research-highlights">
+            <h2 class="section-title">当前研究前沿</h2>
+            <div class="highlights-grid">
+                <div class="highlight-card">
+                    <h3><i class="fas fa-microscope"></i> 单细胞多组学整合</h3>
+                    <p>结合单细胞转录组、表观组和空间转录组技术，全面解析七鳃鳗胚胎发育过程中细胞命运决定的分子机制。</p>
+                </div>
+                <div class="highlight-card">
+                    <h3><i class="fas fa-project-diagram"></i> 调控网络演化</h3>
+                    <p>比较七鳃鳗与有颌类增强子和启动子序列，揭示细胞类型特异性基因调控网络的演化创新。</p>
+                </div>
+                <div class="highlight-card">
+                    <h3><i class="fas fa-dna"></i> 基因组三维结构</h3>
+                    <p>研究七鳃鳗染色质高级结构，探索三维基因组组织在细胞类型演化中的作用。</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="footer-content">
+            <h3>七鳃鳗演化发生学与细胞类型进化研究中心</h3>
+            <p>探索生命演化的奥秘 · 理解脊椎动物起源</p>
+            <div class="references">
+                <p>主要参考文献：</p>
+                <p>• Smith, J.J. et al. (2013). Sequencing of the sea lamprey (Petromyzon marinus) genome provides insights into vertebrate evolution. Nature Genetics, 45(4), 415–421.</p>
+                <p>• Hirano, M. et al. (2011). Evolutionary implications of a third lymphocyte lineage in lampreys. Nature, 479(7371), 241–244.</p>
+                <p>• Square, T. et al. (2020). The origins and loss of neural crest-derived adipocytes in mammals. Developmental Cell, 53(3), 277-290.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // 滚动动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.section, .research-highlights');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            sections.forEach(section => {
+                section.style.opacity = 0;
+                section.style.transform = 'translateY(30px)';
+                section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                observer.observe(section);
+            });
+            
+            // 时间线动画
+            const timelineItems = document.querySelectorAll('.timeline-content');
+            const timelineObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateX(0)';
+                    }
+                });
+            }, { threshold: 0.2 });
+            
+            timelineItems.forEach(item => {
+                item.style.opacity = 0;
+                if (item.parentElement.classList.contains('timeline-item') && 
+                    item.parentElement.classList.contains('timeline-item:nth-child(odd)')) {
+                    item.style.transform = 'translateX(-30px)';
+                } else {
+                    item.style.transform = 'translateX(30px)';
+                }
+                item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                timelineObserver.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>

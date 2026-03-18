@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek AI 智能助手 - 数据库分析</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #e63946;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 40px);
+            padding-top: 100px; /* 顶部内边距 */
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 300px;
+            background: var(--sidebar-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-item:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .history-item.active {
+            background: rgba(67, 97, 238, 0.15);
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-item-icon {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .history-item-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 主内容区域样式 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-container {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .model-selector {
+            display: flex;
+            gap: 10px;
+            background: rgba(67, 97, 238, 0.1);
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+        .model-option {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .model-option.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            max-width: 85%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, var(--accent), var(--warning));
+            color: white;
+        }
+
+        .assistant .avatar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .message-content {
+            padding: 15px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .assistant .message-content {
+            background: white;
+            color: var(--dark);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-text {
+            line-height: 1.6;
+        }
+
+        .message-time {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            resize: none;
+            min-height: 60px;
+            max-height: 120px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+        }
+
+        /* 加载动画 */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px;
+            background: white;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            width: fit-content;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        /* 数据库分析结果样式 */
+        .db-analysis-result {
+            margin-top: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .db-analysis-header {
+            background: rgba(67, 97, 238, 0.05);
+            padding: 12px 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .db-analysis-content {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .db-table {
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .db-table-header {
+            background: rgba(67, 97, 238, 0.1);
+            padding: 10px 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .db-table-content {
+            padding: 0;
+        }
+
+        .db-table-row {
+            display: flex;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .db-table-row:last-child {
+            border-bottom: none;
+        }
+
+        .db-table-cell {
+            padding: 10px 15px;
+            flex: 1;
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .db-table-cell:last-child {
+            border-right: none;
+        }
+
+        .db-table-header-row {
+            background: rgba(67, 97, 238, 0.05);
+            font-weight: 600;
+        }
+
+        .sql-query-result {
+            margin-top: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .sql-query-header {
+            background: rgba(67, 97, 238, 0.05);
+            padding: 12px 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .sql-query-content {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message {
+                max-width: 95%;
+            }
+        }
+
+        /* 数据库状态指示器 */
+        .db-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .db-status.connected {
+            background: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+        }
+
+        .db-status.disconnected {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+        }
+
+
+         /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+
+  <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">DeepSeek AI</div>
+            </div>
+            
+            <button class="new-chat-btn" id="newChatBtn">
+                <i class="fas fa-plus"></i>
+                新对话
+            </button>
+            
+            <div class="history-title">
+                <i class="fas fa-history"></i>
+                对话历史
+            </div>
+            
+            <div class="history-list" id="historyList">
+                <!-- 对话历史将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 聊天容器 -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-title" id="chatTitle">新对话</div>
+                    <div class="model-selector">
+                        <div class="model-option active" data-model="deepseek-chat">DeepSeek-Chat</div>
+                        <div class="model-option" data-model="deepseek-reasoner">DeepSeek-Reasoner</div>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="empty-title">开始与AI对话</div>
+                        <div class="empty-text">输入消息开始与DeepSeek AI智能助手对话</div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <!-- 数据库状态指示器 -->
+                    <div class="db-status" id="dbStatus">
+                        <i class="fas fa-database"></i>
+                        <span>正在加载数据库...</span>
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <textarea class="message-input" id="messageInput" placeholder="输入您的消息..."></textarea>
+                        <button class="send-button" id="sendButton">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 在这里设置您的DeepSeek API密钥
+        const API_KEY = "sk-5ad3ae9b5495446796e14fce0522352c"; // 请替换为您的实际API密钥
+        const API_URL = "https://api.deepseek.com/chat/completions";
+        
+        // 应用状态
+        const state = {
+            currentChatId: null,
+            chats: {},
+            currentModel: 'deepseek-chat',
+            currentDatabase: null,
+            databaseSchema: null
+        };
+        
+        // DOM元素
+        const newChatBtn = document.getElementById('newChatBtn');
+        const historyList = document.getElementById('historyList');
+        const chatTitle = document.getElementById('chatTitle');
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const modelOptions = document.querySelectorAll('.model-option');
+        const dbStatus = document.getElementById('dbStatus');
+        
+        // 初始化应用
+        function initApp() {
+            loadChats();
+            setupEventListeners();
+            createNewChat();
+            loadDatabase();
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            newChatBtn.addEventListener('click', createNewChat);
+            sendButton.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            modelOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    modelOptions.forEach(opt => opt.classList.remove('active'));
+                    option.classList.add('active');
+                    state.currentModel = option.dataset.model;
+                });
+            });
+        }
+        
+       // 在loadDatabase函数中修改
+async function loadDatabase() {
+    try {
+        dbStatus.innerHTML = '<i class="fas fa-database"></i><span>正在加载数据库...</span>';
+        
+        // 尝试多个可能的路径
+        const possiblePaths = [
+            'scraped_content.db',  // 同目录
+            '../scraped_content.db', // 上级目录
+            '/scraped_content.db',   // 根目录
+            
+        ];
+        
+        let response = null;
+        let successfulPath = '';
+        
+        for (const path of possiblePaths) {
+            try {
+                response = await fetch(path);
+                if (response.ok) {
+                    successfulPath = path;
+                    break;
+                }
+            } catch (e) {
+                console.log(`路径 ${path} 不可用:`, e.message);
+                continue;
+            }
+        }
+        
+        if (!response || !response.ok) {
+            throw new Error('无法从任何路径加载数据库文件');
+        }
+        
+        const arrayBuffer = await response.arrayBuffer();
+        
+        // 初始化SQL.js
+        const SQL = await initSqlJs({
+            locateFile: filename => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${filename}`
+        });
+        
+        const db = new SQL.Database(new Uint8Array(arrayBuffer));
+        state.currentDatabase = db;
+        state.databaseSchema = getDatabaseSchemaFromSQLite(db);
+        
+        dbStatus.className = 'db-status connected';
+        dbStatus.innerHTML = `<i class="fas fa-database"></i><span>数据库已连接: ${successfulPath}</span>`;
+        
+        addMessage('assistant', `欢迎使用DeepSeek AI智能小助手！数据库已成功加载，您可以询问关于七鳃鳗的任何问题。`);
+        
+    } catch (error) {
+        console.error('数据库加载失败:', error);
+        dbStatus.className = 'db-status disconnected';
+        dbStatus.innerHTML = `<i class="fas fa-database"></i><span>数据库连接失败</span>`;
+        
+        addMessage('assistant', `数据库连接失败: ${error.message}。请确保数据库文件存在且路径正确。`);
+    }
+}
+        
+        // 从SQLite数据库获取结构
+        function getDatabaseSchemaFromSQLite(db) {
+            const schema = { 
+                name: "scraped_content.db",
+                tables: [] 
+            };
+            
+            // 获取所有表名
+            const tablesResult = db.exec("SELECT name FROM sqlite_master WHERE type='table'");
+            if (!tablesResult.length) return schema;
+            
+            const tableNames = tablesResult[0].values.map(row => row[0]);
+            
+            // 获取每个表的结构
+            tableNames.forEach(tableName => {
+                // 获取表结构
+                const tableInfoResult = db.exec(`PRAGMA table_info(${tableName})`);
+                const columns = tableInfoResult[0].values.map(row => ({
+                    name: row[1],
+                    type: row[2],
+                    notnull: row[3],
+                    dflt_value: row[4],
+                    pk: row[5]
+                }));
+                
+                // 获取表数据样本（前5行）
+                let sampleData = [];
+                try {
+                    const sampleResult = db.exec(`SELECT * FROM ${tableName} LIMIT 5`);
+                    if (sampleResult.length) {
+                        sampleData = {
+                            columns: sampleResult[0].columns,
+                            values: sampleResult[0].values
+                        };
+                    }
+                } catch (e) {
+                    console.warn(`无法获取表 ${tableName} 的数据样本:`, e);
+                }
+                
+                schema.tables.push({
+                    name: tableName,
+                    columns: columns,
+                    sampleData: sampleData
+                });
+            });
+            
+            return schema;
+        }
+        
+        // 执行SQL查询
+        function executeSQLQuery(query) {
+            if (!state.currentDatabase) {
+                throw new Error('没有加载任何数据库');
+            }
+            
+            try {
+                const result = state.currentDatabase.exec(query);
+                return result;
+            } catch (error) {
+                throw new Error(`SQL执行错误: ${error.message}`);
+            }
+        }
+        
+        // 显示数据库结构
+        function displayDatabaseSchema(schema) {
+            let html = '<div class="db-analysis-result">';
+            html += '<div class="db-analysis-header"><i class="fas fa-database"></i> 数据库结构分析</div>';
+            html += '<div class="db-analysis-content">';
+            
+            schema.tables.forEach(table => {
+                html += `<div class="db-table">`;
+                html += `<div class="db-table-header"><i class="fas fa-table"></i> 表: ${table.name}</div>`;
+                
+                // 显示表结构
+                html += `<div class="db-table-content">`;
+                html += `<div class="db-table-row db-table-header-row">`;
+                html += `<div class="db-table-cell">列名</div>`;
+                html += `<div class="db-table-cell">数据类型</div>`;
+                html += `<div class="db-table-cell">主键</div>`;
+                html += `<div class="db-table-cell">可空</div>`;
+                html += `</div>`;
+                
+                table.columns.forEach(column => {
+                    html += `<div class="db-table-row">`;
+                    html += `<div class="db-table-cell">${column.name}</div>`;
+                    html += `<div class="db-table-cell">${column.type}</div>`;
+                    html += `<div class="db-table-cell">${column.pk ? '是' : '否'}</div>`;
+                    html += `<div class="db-table-cell">${column.notnull ? '否' : '是'}</div>`;
+                    html += `</div>`;
+                });
+                
+                html += `</div>`;
+                
+                // 显示样本数据
+                if (table.sampleData && table.sampleData.values.length > 0) {
+                    html += `<div class="db-table-header"><i class="fas fa-list"></i> 样本数据 (前5行)</div>`;
+                    html += `<div class="db-table-content">`;
+                    
+                    // 表头
+                    html += `<div class="db-table-row db-table-header-row">`;
+                    table.sampleData.columns.forEach(column => {
+                        html += `<div class="db-table-cell">${column}</div>`;
+                    });
+                    html += `</div>`;
+                    
+                    // 数据行
+                    table.sampleData.values.forEach(row => {
+                        html += `<div class="db-table-row">`;
+                        row.forEach(cell => {
+                            html += `<div class="db-table-cell">${cell || ''}</div>`;
+                        });
+                        html += `</div>`;
+                    });
+                    
+                    html += `</div>`;
+                }
+                
+                html += `</div>`;
+            });
+            
+            html += '</div></div>';
+            
+            return html;
+        }
+        
+        // 显示SQL查询结果
+        function displaySQLQueryResult(query, result) {
+            let html = '<div class="sql-query-result">';
+            html += `<div class="sql-query-header"><i class="fas fa-search"></i> SQL查询结果</div>`;
+            html += `<div class="sql-query-content">`;
+            
+            if (result.length === 0 || result[0].values.length === 0) {
+                html += '<div style="padding: 15px; text-align: center; color: var(--gray);">查询没有返回结果</div>';
+            } else {
+                const firstResult = result[0];
+                
+                html += `<div class="db-table-content">`;
+                
+                // 表头
+                html += `<div class="db-table-row db-table-header-row">`;
+                firstResult.columns.forEach(column => {
+                    html += `<div class="db-table-cell">${column}</div>`;
+                });
+                html += `</div>`;
+                
+                // 数据行
+                firstResult.values.forEach(row => {
+                    html += `<div class="db-table-row">`;
+                    row.forEach(cell => {
+                        html += `<div class="db-table-cell">${cell || ''}</div>`;
+                    });
+                    html += `</div>`;
+                });
+                
+                html += `</div>`;
+            }
+            
+            html += '</div></div>';
+            
+            return html;
+        }
+        
+        // 创建新对话
+        function createNewChat() {
+            const chatId = 'chat_' + Date.now();
+            state.currentChatId = chatId;
+            
+            state.chats[chatId] = {
+                id: chatId,
+                title: '新对话',
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            saveChats();
+            renderChatHistory();
+            renderChatMessages();
+            updateChatTitle('新对话');
+            
+            // 清空输入框并聚焦
+            messageInput.value = '';
+            messageInput.focus();
+        }
+        
+        // 发送消息
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // 添加用户消息
+            addMessage('user', message);
+            messageInput.value = '';
+            
+            // 显示加载状态
+            showTypingIndicator();
+            
+            try {
+                let responseContent = '';
+                
+                // 检查是否是数据库相关查询
+                if (state.currentDatabase && isDatabaseQuery(message)) {
+                    // 处理数据库查询
+                    responseContent = await handleDatabaseQuery(message);
+                } else {
+                    // 普通文本查询
+                    responseContent = await handleTextQuery(message);
+                }
+                
+                // 添加AI回复
+                addMessage('assistant', responseContent);
+                
+                // 更新对话标题（使用第一条用户消息）
+                if (state.chats[state.currentChatId].messages.length === 2) {
+                    const firstMessage = state.chats[state.currentChatId].messages[0].content;
+                    const title = firstMessage.length > 20 ? firstMessage.substring(0, 20) + '...' : firstMessage;
+                    state.chats[state.currentChatId].title = title;
+                    updateChatTitle(title);
+                    renderChatHistory();
+                }
+                
+            } catch (error) {
+                console.error('API调用失败:', error);
+                addMessage('assistant', `抱歉，我遇到了一个错误：${error.message}。请检查您的API密钥或网络连接。`);
+            } finally {
+                // 隐藏加载状态
+                hideTypingIndicator();
+                saveChats();
+            }
+        }
+        
+        // 判断是否是数据库查询
+        function isDatabaseQuery(message) {
+            const dbKeywords = [
+                '数据库', '表', '列', '字段', '查询', '数据', '记录',
+                'select', 'from', 'where', 'insert', 'update', 'delete',
+                'table', 'column', 'row', 'sql'
+            ];
+            
+            return dbKeywords.some(keyword => 
+                message.toLowerCase().includes(keyword.toLowerCase())
+            );
+        }
+        
+        // 处理数据库查询
+        async function handleDatabaseQuery(message) {
+            // 在 handleDatabaseQuery 函数中添加对 crawled_data 表的查询支持
+function generateSchemaDescription(schema) {
+    let description = '';
+    
+    schema.tables.forEach(table => {
+        description += `表: ${table.name}\n`;
+        description += '列:\n';
+        
+        table.columns.forEach(column => {
+            description += `  - ${column.name} (${column.type})`;
+            if (column.pk) description += ' [主键]';
+            if (column.notnull) description += ' [非空]';
+            description += '\n';
+        });
+        
+        description += '\n';
+    });
+    
+    return description;
+}
+
+
+
+
+
+
+
+            let responseContent = '';
+            
+            // 如果没有加载数据库
+            if (!state.currentDatabase) {
+                responseContent = '数据库未加载，无法执行查询。';
+                return responseContent;
+            }
+            
+            // 尝试提取SQL查询
+            const sqlMatch = message.match(/(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP).*?(?=;|$)/i);
+            
+            if (sqlMatch) {
+                // 用户提供了明确的SQL查询
+                const sqlQuery = sqlMatch[0];
+                try {
+                    const result = executeSQLQuery(sqlQuery);
+                    const resultHtml = displaySQLQueryResult(sqlQuery, result);
+                    
+                    // 创建包含查询结果的消息
+                    const messageEl = document.createElement('div');
+                    messageEl.className = 'message assistant';
+                    messageEl.innerHTML = `
+                        <div class="avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">已执行SQL查询: <code>${sqlQuery}</code></div>
+                            ${resultHtml}
+                            <div class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                        </div>
+                    `;
+                    
+                    chatMessages.appendChild(messageEl);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    responseContent = `已执行您的SQL查询并显示结果。`;
+                    
+                } catch (error) {
+                    responseContent = `执行SQL查询时出错: ${error.message}`;
+                }
+            } else {
+                // 使用AI分析自然语言查询并生成SQL
+                const schemaDescription = generateSchemaDescription(state.databaseSchema);
+                
+                const requestBody = {
+                    model: state.currentModel,
+                    messages: [
+                        {
+                            role: 'system',
+                            content: `你是一个SQL专家。请根据提供的数据库结构，将用户的问题转换为SQL查询。
+                            
+数据库结构:
+${schemaDescription}
+
+请按照以下步骤回答:
+1. 分析用户的问题
+2. 生成适当的SQL查询
+3. 解释查询的目的和预期结果
+
+请用中文回答，并确保SQL查询语法正确。`
+                        },
+                        {
+                            role: 'user',
+                            content: message
+                        }
+                    ],
+                    stream: false
+                };
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API请求失败: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0]) {
+                    responseContent = data.choices[0].message.content;
+                    
+                    // 尝试提取并执行SQL查询
+                    const sqlQueryMatch = responseContent.match(/```sql\n([\s\S]*?)\n```/);
+                    if (sqlQueryMatch) {
+                        const sqlQuery = sqlQueryMatch[1];
+                        try {
+                            const result = executeSQLQuery(sqlQuery);
+                            const resultHtml = displaySQLQueryResult(sqlQuery, result);
+                            
+                            // 创建包含查询结果的消息
+                            const messageEl = document.createElement('div');
+                            messageEl.className = 'message assistant';
+                            messageEl.innerHTML = `
+                                <div class="avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="message-content">
+                                    <div class="message-text">${formatMessage(responseContent)}</div>
+                                    ${resultHtml}
+                                    <div class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                </div>
+                            `;
+                            
+                            chatMessages.appendChild(messageEl);
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                            
+                            // 不重复显示文本内容
+                            responseContent = '';
+                            
+                        } catch (error) {
+                            console.error('SQL执行错误:', error);
+                            // 保留AI的原始回复
+                        }
+                    }
+                } else {
+                    throw new Error('API返回了无效的响应');
+                }
+            }
+            
+            return responseContent;
+        }
+        
+        // 生成数据库结构描述
+        function generateSchemaDescription(schema) {
+            let description = '';
+            
+            schema.tables.forEach(table => {
+                description += `表: ${table.name}\n`;
+                description += '列:\n';
+                
+                table.columns.forEach(column => {
+                    description += `  - ${column.name} (${column.type})`;
+                    if (column.pk) description += ' [主键]';
+                    if (column.notnull) description += ' [非空]';
+                    description += '\n';
+                });
+                
+                description += '\n';
+            });
+            
+            return description;
+        }
+        
+        // 处理普通文本查询
+        async function handleTextQuery(message) {
+            const requestBody = {
+                model: state.currentModel,
+                messages: [
+                    ...state.chats[state.currentChatId].messages.map(msg => ({
+                        role: msg.role,
+                        content: msg.content
+                    })),
+                    {
+                        role: 'user',
+                        content: message
+                    }
+                ],
+                stream: false
+            };
+            
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_KEY}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`API请求失败: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.choices && data.choices[0]) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error('API返回了无效的响应');
+            }
+        }
+        
+        // 添加消息到当前对话
+        function addMessage(role, content) {
+            if (!state.currentChatId || !content) return;
+            
+            const message = {
+                role,
+                content,
+                timestamp: new Date().toISOString()
+            };
+            
+            state.chats[state.currentChatId].messages.push(message);
+            renderChatMessages();
+        }
+        
+        // 显示输入指示器
+        function showTypingIndicator() {
+            const typingEl = document.createElement('div');
+            typingEl.className = 'message assistant';
+            typingEl.innerHTML = `
+                <div class="avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatMessages.appendChild(typingEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 隐藏输入指示器
+        function hideTypingIndicator() {
+            const typingEl = chatMessages.querySelector('.typing-indicator');
+            if (typingEl) {
+                typingEl.closest('.message').remove();
+            }
+        }
+        
+        // 渲染聊天消息
+        function renderChatMessages() {
+            if (!state.currentChatId || !state.chats[state.currentChatId]) {
+                chatMessages.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="empty-title">开始与AI对话</div>
+                        <div class="empty-text">输入消息开始与DeepSeek AI智能助手对话</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const messages = state.chats[state.currentChatId].messages;
+            
+            if (messages.length === 0) {
+                chatMessages.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="empty-title">开始与AI对话</div>
+                        <div class="empty-text">输入消息开始与DeepSeek AI智能助手对话</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            chatMessages.innerHTML = '';
+            
+            messages.forEach(message => {
+                // 普通消息
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${message.role}`;
+                
+                const time = new Date(message.timestamp).toLocaleTimeString([], { 
+                    hour: '2-digit', minute: '2-digit' 
+                });
+                
+                messageEl.innerHTML = `
+                    <div class="avatar">
+                        <i class="fas fa-${message.role === 'user' ? 'user' : 'robot'}"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">${formatMessage(message.content)}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+                
+                chatMessages.appendChild(messageEl);
+            });
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // 格式化消息内容
+        function formatMessage(content) {
+            return content.replace(/\n/g, '<br>');
+        }
+        
+        // 渲染聊天历史
+        function renderChatHistory() {
+            historyList.innerHTML = '';
+            
+            Object.values(state.chats)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .forEach(chat => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = `history-item ${chat.id === state.currentChatId ? 'active' : ''}`;
+                    historyItem.innerHTML = `
+                        <div class="history-item-icon">
+                            <i class="fas fa-comment"></i>
+                        </div>
+                        <div class="history-item-text">${chat.title}</div>
+                    `;
+                    
+                    historyItem.addEventListener('click', () => {
+                        state.currentChatId = chat.id;
+                        renderChatHistory();
+                        renderChatMessages();
+                        updateChatTitle(chat.title);
+                    });
+                    
+                    historyList.appendChild(historyItem);
+                });
+        }
+        
+        // 更新聊天标题
+        function updateChatTitle(title) {
+            chatTitle.textContent = title;
+        }
+        
+        // 保存聊天记录到本地存储
+        function saveChats() {
+            localStorage.setItem('deepseekChats', JSON.stringify(state.chats));
+        }
+        
+        // 从本地存储加载聊天记录
+        function loadChats() {
+            const savedChats = localStorage.getItem('deepseekChats');
+            
+            if (savedChats) {
+                state.chats = JSON.parse(savedChats);
+            }
+        }
+        
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

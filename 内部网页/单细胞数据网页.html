@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七鳃鳗解剖结构交互展示</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --deep-blue: #1e5292;
+            --ocean-blue: #3287bc;
+            --light-blue: #3498db;
+            --turquoise: #1abc9c;
+            --coral: #e74c3c;
+            --gold: #f1c40f;
+            --purple: #9b59b6;
+            --green: #2ecc71;
+            --orange: #e67e22;
+            --white: #ffffff;
+            --gray: #95a5a6;
+            --dark-gray: #34495e;
+            --translucent-white: rgba(255, 255, 255, 0.95);
+            --translucent-black: rgba(0, 0, 0, 0.7);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            --glow: 0 0 20px rgba(52, 152, 219, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-text: rgba(255, 255, 255, 0.9);
+            --glass-hover: rgba(255, 255, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg,  #4b7ed6 0%, #2f57a1 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 海洋气泡动画 */
+        .bubbles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            filter: blur(1px);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0px) rotate(360deg); }
+        }
+
+        /* 主容器样式 */
+        .container {
+            max-width: 1600px;
+            margin: 20px auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+             padding-top: 50px; /* 顶部内边距 */
+        }
+
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--glass-bg), rgba(255, 255, 255, 0.1));
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            color: var(--glass-text);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 i {
+            color: var(--light-blue);
+            margin-right: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* 图像部分 */
+        .image-section {
+            flex: 1 1 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        .image-container img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+            box-shadow: 0 0 20px currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .marker i {
+            color: white;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .marker:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 30px currentColor;
+            z-index: 1000;
+        }
+
+        .marker:hover i {
+            opacity: 1;
+        }
+
+        .marker.active {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1.2); box-shadow: 0 0 20px currentColor; }
+            50% { transform: scale(1.4); box-shadow: 0 0 30px currentColor; }
+            100% { transform: scale(1.2); box-shadow: 0 0 20px currentColor; }
+        }
+
+        /* 统计面板 */
+        .stats-panel {
+            background: linear-gradient(135deg, var(--glass-bg), rgba(255, 255, 255, ));
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .stats-title {
+            color: var(--glass-text);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-title i {
+            color: var(--light-blue);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background: var(--glass-hover);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--light-blue);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* 交互面板 */
+        .interactive-panel {
+            flex: 1 1 300px;
+            background: linear-gradient(135deg, var(--glass-bg), rgba(255, 255, 255, 0.1));
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-title {
+            color: var(--glass-text);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            color: var(--light-blue);
+        }
+
+        .organ-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        .organ-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .organ-item:hover {
+            transform: translateX(5px);
+            background: var(--glass-hover);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .organ-item.active {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.5);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .organ-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid white;
+        }
+
+        .organ-name {
+            color: var(--glass-text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            flex-grow: 1;
+        }
+
+        .guide-box {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .guide-box p {
+            color: rgba(255, 255, 255, 0.85);
+            margin: 8px 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guide-box i {
+            font-size: 14px;
+        }
+
+        /* 内容显示区域 */
+        .content {
+            position: absolute;
+            background: linear-gradient(135deg, var(--translucent-white), #f8f9fa);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            max-width: 400px;
+            z-index: 1000;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: scale(0.8) translateY(-20px);
+            transition: all 0.4s ease;
+            display: none;
+        }
+
+        .content.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .content h2 {
+            color: var(--deep-blue);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid var(--light-blue);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content h2 i {
+            color: var(--light-blue);
+        }
+
+        .cell-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        .cell-list li {
+            margin: 8px 0;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(44, 62, 80, 0.05) 100%);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--light-blue);
+        }
+
+        .cell-list li:hover {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.2) 0%, rgba(44, 62, 80, 0.1) 100%);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .cell-list a {
+            color: var(--light-blue);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .cell-list a:hover {
+            color: var(--coral);
+            transform: translateX(3px);
+        }
+
+        .cell-list a::after {
+            content: "→";
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            margin-left: 5px;
+        }
+
+        .cell-list a:hover::after {
+            opacity: 1;
+            transform: translateX(3px);
+        }
+
+        .cell-count {
+            background: var(--light-blue);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .cell-list a:hover .cell-count {
+            background: var(--coral);
+        }
+
+        /* 底部样式 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            background: linear-gradient(135deg, var(--glass-bg), rgba(255, 255, 255, 0.1));
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .footer i {
+            color: var(--light-blue);
+            margin: 0 15px;
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.9rem;
+        }
+
+        /* 滚动条样式 */
+        .organ-list::-webkit-scrollbar,
+        .cell-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .organ-list::-webkit-scrollbar-track,
+        .cell-list::-webkit-scrollbar-track {
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 3px;
+        }
+
+        .organ-list::-webkit-scrollbar-thumb,
+        .cell-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--light-blue) 0%, var(--turquoise) 100%);
+            border-radius: 3px;
+        }
+
+        .organ-list::-webkit-scrollbar-thumb:hover,
+        .cell-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--turquoise) 0%, var(--light-blue) 100%);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .image-section {
+                flex: 1 1 100%;
+            }
+            
+            .interactive-panel {
+                flex: 1 1 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .image-container {
+                padding: 10px;
+            }
+            
+            .marker {
+                width: 16px;
+                height: 16px;
+            }
+            
+            .content {
+                max-width: 300px;
+                padding: 15px;
+            }
+            
+            .stats-panel {
+                padding: 15px;
+            }
+            
+            .interactive-panel {
+                padding: 15px;
+            }
+            
+            .panel-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* 添加装饰性元素 */
+        .decoration {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .decoration:nth-child(1) {
+            top: 5%;
+            left: 5%;
+        }
+
+        .decoration:nth-child(2) {
+            bottom: 5%;
+            right: 5%;
+        }
+
+        .decoration:nth-child(3) {
+            top: 40%;
+            right: 10%;
+        }
+
+        .decoration:nth-child(4) {
+            bottom: 30%;
+            left: 15%;
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1001;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        /* 海洋生物图标 */
+        .marine-icon {
+            position: absolute;
+            z-index: 10;
+            opacity: 0.7;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+        }
+
+        .marine-icon.fish {
+            top: 10%;
+            left: 5%;
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        .marine-icon.jellyfish {
+            top: 20%;
+            right: 5%;
+            font-size: 1.5rem;
+            color: var(--purple);
+            animation: jellyfishFloat 3s infinite ease-in-out;
+        }
+
+        .marine-icon.seaweed {
+            bottom: 10%;
+            left: 10%;
+            font-size: 2rem;
+            color: var(--green);
+            transform: rotate(-15deg);
+        }
+
+        .marine-icon.shell {
+            bottom: 15%;
+            right: 15%;
+            font-size: 1.8rem;
+            color: var(--orange);
+            animation: shellRotate 4s infinite linear;
+        }
+
+        @keyframes jellyfishFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+
+        @keyframes shellRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 点击反馈效果 */
+        .click-effect {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: clickEffect 0.6s ease-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes clickEffect {
+            0% { transform: scale(0); opacity: 0.5; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        /* 高级毛玻璃效果 */
+        .glass-effect {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            box-shadow: var(--shadow);
+            border-radius: 20px;
+        }
+
+        /* 根据参考图片调整的颜色方案 */
+        .reference-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 14px;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: var(--light-blue);
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-button {
+            background: linear-gradient(135deg, var(--light-blue), var(--turquoise));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-button:hover {
+            background: linear-gradient(135deg, var(--turquoise), var(--light-blue));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+
+
+
+
+         /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <!-- 海洋气泡背景 -->
+    <div class="bubbles-container" id="bubbles-container"></div>
+
+    <!-- 装饰性元素 -->
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+
+    <!-- 海洋生物图标 -->
+    <div class="marine-icon fish"><i class="fas fa-fish"></i></div>
+    <div class="marine-icon jellyfish"><i class="fas fa-jellyfish"></i></div>
+    <div class="marine-icon seaweed"><i class="fas fa-seedling"></i></div>
+    <div class="marine-icon shell"><i class="fas fa-shrimp"></i></div>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-water"></i> 七鳃鳗单细胞数据</h1>
+            <p>探索神秘海洋生物七鳃鳗的解剖结构及细胞类型详细信息</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="image-section">
+                <div class="image-container">
+                    <img src="../img/七鳃鳗图ai.png" alt="七鳃鳗解剖结构">
+                    
+                    <!-- 左侧标记点 -->
+                    <div class="marker" style="top: 20%; left: 10%; background-color: #FF512F;" data-target="blood" data-name="血液系统"><i class="fas fa-tint"></i></div>
+                    <div class="marker" style="top: 30%; left: 10%; background-color: #F09819;" data-target="muscle" data-name="肌肉组织"><i class="fas fa-dumbbell"></i></div>
+                    <div class="marker" style="top: 40%; left: 10%; background-color: #6A11CB;" data-target="kidney" data-name="肾脏器官"><i class="fas fa-filter"></i></div>
+                    <div class="marker" style="top: 50%; left: 10%; background-color: #2575FC;" data-target="spinal_cord" data-name="脊髓神经"><i class="fas fa-brain"></i></div>
+                    <div class="marker" style="top: 60%; left: 10%; background-color: #38EF7D;" data-target="intestine" data-name="肠道系统"><i class="fas fa-apple-alt"></i></div>
+                    <div class="marker" style="top: 70%; left: 10%; background-color: #11998E;" data-target="tailfin" data-name="尾鳍结构"><i class="fas fa-fish"></i></div>
+                    <div class="marker" style="top: 80%; left: 10%; background-color: #FF416C;" data-target="notochord" data-name="脊索组织"><i class="fas fa-bone"></i></div>
+                    <div class="marker" style="top: 90%; left: 10%; background-color: #9C27B0;" data-target="supraneural_body" data-name="神经体"><i class="fas fa-star-of-life"></i></div>
+
+                    <!-- 右侧标记点 -->
+                    <div class="marker" style="top: 20%; right: 10%; background-color: #FF5252;" data-target="liver" data-name="肝脏器官"><i class="fas fa-leaf"></i></div>
+                    <div class="marker" style="top: 30%; right: 10%; background-color: #4CAF50;" data-target="gill" data-name="鳃部结构"><i class="fas fa-wind"></i></div>
+                    <div class="marker" style="top: 40%; right: 10%; background-color: #3F51B5;" data-target="dorsal_fin" data-name="背鳍组织"><i class="fas fa-fan"></i></div>
+                    <div class="marker" style="top: 50%; right: 10%; background-color: #00BCD4;" data-target="brain" data-name="脑部结构"><i class="fas fa-mind-share"></i></div>
+                    <div class="marker" style="top: 60%; right: 10%; background-color: #E91E63;" data-target="heart" data-name="心脏器官"><i class="fas fa-heart"></i></div>
+                    <div class="marker" style="top: 70%; right: 10%; background-color: #FF9800;" data-target="skin" data-name="皮肤组织"><i class="fas fa-paw"></i></div>
+                </div>
+                
+                <div class="stats-panel">
+                    <h3 class="stats-title"><i class="fas fa-chart-bar"></i> 七鳃鳗解剖数据统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">14</div>
+                            <div class="stat-label">组织器官系统</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">32</div>
+                            <div class="stat-label">细胞类型</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">2,800+</div>
+                            <div class="stat-label">细胞数量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">交互覆盖率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interactive-panel">
+                <h3 class="panel-title"><i class="fas fa-compass"></i> 组织器官选择</h3>
+                <ul class="organ-list">
+                    <li class="organ-item" data-target="blood">
+                        <div class="organ-color" style="background-color: #FF512F;"></div>
+                        <span class="organ-name">血液系统</span>
+                    </li>
+                    <li class="organ-item" data-target="muscle">
+                        <div class="organ-color" style="background-color: #F09819;"></div>
+                        <span class="organ-name">肌肉组织</span>
+                    </li>
+                    <li class="organ-item" data-target="kidney">
+                        <div class="organ-color" style="background-color: #6A11CB;"></div>
+                        <span class="organ-name">肾脏器官</span>
+                    </li>
+                    <li class="organ-item" data-target="spinal_cord">
+                        <div class="organ-color" style="background-color: #2575FC;"></div>
+                        <span class="organ-name">脊髓神经</span>
+                    </li>
+                    <li class="organ-item" data-target="intestine">
+                        <div class="organ-color" style="background-color: #38EF7D;"></div>
+                        <span class="organ-name">肠道系统</span>
+                    </li>
+                    <li class="organ-item" data-target="tailfin">
+                        <div class="organ-color" style="background-color: #11998E;"></div>
+                        <span class="organ-name">尾鳍结构</span>
+                    </li>
+                    <li class="organ-item" data-target="notochord">
+                        <div class="organ-color" style="background-color: #FF416C;"></div>
+                        <span class="organ-name">脊索组织</span>
+                    </li>
+                    <li class="organ-item" data-target="supraneural_body">
+                        <div class="organ-color" style="background-color: #9C27B0;"></div>
+                        <span class="organ-name">神经体</span>
+                    </li>
+                    <li class="organ-item" data-target="liver">
+                        <div class="organ-color" style="background-color: #FF5252;"></div>
+                        <span class="organ-name">肝脏器官</span>
+                    </li>
+                    <li class="organ-item" data-target="gill">
+                        <div class="organ-color" style="background-color: #4CAF50;"></div>
+                        <span class="organ-name">鳃部结构</span>
+                    </li>
+                    <li class="organ-item" data-target="dorsal_fin">
+                        <div class="organ-color" style="background-color: #3F51B5;"></div>
+                        <span class="organ-name">背鳍组织</span>
+                    </li>
+                    <li class="organ-item" data-target="brain">
+                        <div class="organ-color" style="background-color: #00BCD4;"></div>
+                        <span class="organ-name">脑部结构</span>
+                    </li>
+                    <li class="organ-item" data-target="heart">
+                        <div class="organ-color" style="background-color: #E91E63;"></div>
+                        <span class="organ-name">心脏器官</span>
+                    </li>
+                    <li class="organ-item" data-target="skin">
+                        <div class="organ-color" style="background-color: #FF9800;"></div>
+                        <span class="organ-name">皮肤组织</span>
+                    </li>
+                </ul>
+                
+                <h3 class="panel-title"><i class="fas fa-info-circle"></i> 探索指南</h3>
+                <div class="guide-box">
+                    <p><i class="fas fa-map-marker-alt" style="color: #FF512F;"></i> 点击左侧标记点或右侧列表项查看详细信息</p>
+                    <p><i class="fas fa-mouse-pointer" style="color: #2575FC;"></i> 悬停在标记点上可查看器官名称</p>
+                    <p><i class="fas fa-external-link-alt" style="color: #38EF7D;"></i> 点击细胞类型链接可查看详细数据</p>
+                    <p><i class="fas fa-chart-line" style="color: #9C27B0;"></i> 统计数据实时反映当前选择</p>
+                </div>
+            </div>
+            
+            <div class="content" id="content">
+                <!-- 内容将在这里显示 -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            <i class="fas fa-water"></i>
+            <p>七鳃鳗解剖结构交互展示系统 | 海洋生物学研究工具 | © 2023 海洋可视化实验室</p>
+            <i class="fas fa-water"></i>
+        </div>
+    </div>
+
+    <script>
+        // 创建气泡
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles-container');
+            const bubbleCount = 30;
+            
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                // 随机大小和位置
+                const size = Math.random() * 40 + 10;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 25 + 15;
+                const delay = Math.random() * 20;
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${left}vw`;
+                bubble.style.bottom = `-${size}px`;
+                bubble.style.animationDuration = `${duration}s`;
+                bubble.style.animationDelay = `${delay}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // 初始化气泡
+        createBubbles();
+        
+        // 获取所有可点击元素
+        const markers = document.querySelectorAll('.marker');
+        const organItems = document.querySelectorAll('.organ-item');
+        const content = document.getElementById('content');
+        const tooltip = document.createElement('div');
+        tooltip.id = 'tooltip';
+        tooltip.className = 'tooltip';
+        document.body.appendChild(tooltip);
+
+        // 细胞数据
+        const cellData = {
+            'blood': {
+                title: '血液系统细胞',
+                cells: [
+                    { name: '红细胞', count: 49, url: 'https://example.com/blood-cells' },
+                    { name: '巨噬细胞', count: 35, url: 'https://example.com/blood-cells' },
+                    { name: '神经元', count: 29, url: 'https://example.com/blood-cells' },
+                    { name: '淋巴细胞', count: 23, url: 'https://example.com/blood-cells' },
+                    { name: '上皮细胞', count: 20, url: 'https://example.com/blood-cells' },
+                    { name: '免疫细胞', count: 15, url: 'https://example.com/blood-cells' },
+                    { name: '小胶质细胞', count: 13, url: 'https://example.com/blood-cells' },
+                    { name: '感光细胞', count: 13, url: 'https://example.com/blood-cells' },
+                    { name: '视网膜神经节细胞', count: 13, url: 'https://example.com/blood-cells' },
+                    { name: '神经节细胞', count: 11, url: 'https://example.com/blood-cells' },
+                    { name: '迁移时突状细胞', count: 9, url: 'https://example.com/blood-cells' },
+                    { name: '髓系细胞', count: 9, url: 'https://example.com/blood-cells' },
+                    { name: '无长突细胞', count: 6, url: 'https://example.com/blood-cells' },
+                    { name: 'M2 巨噬细胞', count: 6, url: 'https://example.com/blood-cells' },
+                    { name: '肥大细胞', count: 6, url: 'https://example.com/blood-cells' }
+                ]
+            },
+            'muscle': {
+                title: '肌肉组织细胞',
+                cells: [
+                    { name: '肌细胞', count: 722, url: 'https://example.com/muscle-cells' },
+                    { name: '神经内分泌细胞', count: 470, url: 'https://example.com/muscle-cells' },
+                    { name: '循环基底细胞', count: 222, url: 'https://example.com/muscle-cells' },
+                    { name: 'Krt4/13+ 细胞', count: 139, url: 'https://example.com/muscle-cells' },
+                    { name: '基底细胞', count: 136, url: 'https://example.com/muscle-cells' },
+                    { name: '离子细胞', count: 110, url: 'https://example.com/muscle-cells' },
+                    { name: '分泌细胞', count: 78, url: 'https://example.com/muscle-cells' },
+                    { name: '毛刷细胞 (Tuft cell)', count: 65, url: 'https://example.com/muscle-cells' },
+                    { name: 'Clara 细胞', count: 21, url: 'https://example.com/muscle-cells' },
+                    { name: '杯状电池', count: 8, url: 'https://example.com/muscle-cells' },
+                    { name: '离子细胞', count: 4, url: 'https://example.com/muscle-cells' },
+                    { name: '嗜酸性粒细胞', count: 3, url: 'https://example.com/muscle-cells' },
+                    { name: '中胚层', count: 3, url: 'https://example.com/muscle-cells' },
+                    { name: '内皮细胞', count: 1, url: 'https://example.com/muscle-cells' },
+                    { name: '自然杀伤细胞', count: 1, url: 'https://example.com/muscle-cells' }
+                ]
+            },
+            'kidney': {
+                title: '肾脏器官细胞',
+                cells: [
+                    { name: '肾小管细胞', count: 100, url: 'https://example.com/kidney-cells' }
+                ]
+            },
+            'spinal_cord': {
+                title: '脊髓神经细胞',
+                cells: [
+                    { name: '神经元', count: 50, url: 'https://example.com/spinal-cord-cells' },
+                    { name: '胶质细胞', count: 30, url: 'https://example.com/spinal-cord-cells' }
+                ]
+            },
+            'intestine': {
+                title: '肠道系统细胞',
+                cells: [
+                    { name: '肠上皮细胞', count: 80, url: 'https://example.com/intestine-cells' },
+                    { name: '杯状细胞', count: 20, url: 'https://example.com/intestine-cells' }
+                ]
+            },
+            'tailfin': {
+                title: '尾鳍结构细胞',
+                cells: [
+                    { name: '肌细胞', count: 722, url: 'https://example.com/tailfin-cells' }
+                ]
+            },
+            'notochord': {
+                title: '脊索组织细胞',
+                cells: [
+                    { name: '脊索细胞', count: 100, url: 'https://example.com/notochord-cells' }
+                ]
+            },
+            'supraneural_body': {
+                title: '神经体细胞',
+                cells: [
+                    { name: '神经内分泌细胞', count: 470, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '循环基底细胞', count: 222, url: 'https://example.com/supraneural-body-cells' },
+                    { name: 'Krt4/13+ 细胞', count: 139, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '基底细胞', count: 136, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '离子细胞', count: 110, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '分泌细胞', count: 78, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '毛刷细胞 (Tuft cell)', count: 65, url: 'https://example.com/supraneural-body-cells' },
+                    { name: 'Clara 细胞', count: 21, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '杯状电池', count: 8, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '离子细胞', count: 4, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '嗜酸性粒细胞', count: 3, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '中胚层', count: 3, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '内皮细胞', count: 1, url: 'https://example.com/supraneural-body-cells' },
+                    { name: '自然杀伤细胞', count: 1, url: 'https://example.com/supraneural-body-cells' }
+                ]
+            },
+            'liver': {
+                title: '肝脏器官细胞',
+                cells: [
+                    { name: '肝细胞', count: 441, url: 'https://example.com/liver-cells' },
+                    { name: '肝星状细胞', count: 271, url: 'https://example.com/liver-cells' },
+                    { name: '免疫细胞', count: 234, url: 'https://example.com/liver-cells' },
+                    { name: '内皮细胞', count: 177, url: 'https://example.com/liver-cells' }
+                ]
+            },
+            'gill': {
+                title: '鳃部结构细胞',
+                cells: [
+                    { name: '鳃上皮细胞', count: 100, url: 'https://example.com/gill-cells' }
+                ]
+            },
+            'dorsal_fin': {
+                title: '背鳍组织细胞',
+                cells: [
+                    { name: '肌细胞', count: 722, url: 'https://example.com/dorsal-fin-cells' }
+                ]
+            },
+            'brain': {
+                title: '脑部结构细胞',
+                cells: [
+                    { name: '神经元', count: 48, url: 'https://example.com/brain-cells' },
+                    { name: '星形胶质细胞', count: 48, url: 'https://example.com/brain-cells' },
+                    { name: '小胶质细胞', count: 48, url: 'https://example.com/brain-cells' }
+                ]
+            },
+            'heart': {
+                title: '心脏器官细胞',
+                cells: [
+                    { name: '心肌细胞', count: 48, url: 'https://example.com/heart-cells' },
+                    { name: '成纤维细胞', count: 48, url: 'https://example.com/heart-cells' },
+                    { name: '内皮细胞', count: 48, url: 'https://example.com/heart-cells' }
+                ]
+            },
+            'skin': {
+                title: '皮肤组织细胞',
+                cells: [
+                    { name: '角质形成细胞', count: 25, url: 'https://example.com/skin-cells' },
+                    { name: '黑色素细胞', count: 18, url: 'https://example.com/skin-cells' }
+                ]
+            }
+        };
+
+        // 显示内容函数
+        function showContent(element) {
+            const target = element.getAttribute('data-target');
+            const data = cellData[target];
+            
+            if (!data) return;
+
+            // 高亮当前选中的圆点
+            markers.forEach(m => {
+                m.classList.remove('active');
+            });
+            organItems.forEach(o => {
+                o.classList.remove('active');
+            });
+            
+            // 找到对应的标记点并高亮
+            const marker = document.querySelector(`.marker[data-target="${target}"]`);
+            if (marker) {
+                marker.classList.add('active');
+            }
+            
+            // 找到对应的列表项并高亮
+            const organItem = document.querySelector(`.organ-item[data-target="${target}"]`);
+            if (organItem) {
+                organItem.classList.add('active');
+            }
+
+            let cellsHTML = `
+                <h2><i class="fas fa-info-circle"></i> ${data.title}</h2>
+                <ul class="cell-list">
+            `;
+
+            data.cells.forEach(cell => {
+                cellsHTML += `
+                    <li>
+                        <a href="${cell.url}" target="_blank">
+                            <i class="fas fa-circle"></i> ${cell.name}
+                            <span class="cell-count">${cell.count}</span>
+                        </a>
+                    </li>
+                `;
+            });
+
+            cellsHTML += '</ul>';
+
+            content.innerHTML = cellsHTML;
+            content.style.display = 'block';
+            content.classList.add('show');
+            
+            // 计算内容位置
+            const rect = element.getBoundingClientRect();
+            const containerRect = document.querySelector('.container').getBoundingClientRect();
+            
+            let left = rect.left - containerRect.left + 10;
+            let top = rect.top - containerRect.top + 10;
+            
+            // 防止内容超出右侧边界
+            if (left + content.offsetWidth > containerRect.width) {
+                left = containerRect.width - content.offsetWidth - 20;
+            }
+            
+            // 防止内容超出顶部边界
+            if (top < 20) {
+                top = rect.top - containerRect.top + 25;
+            }
+            
+            content.style.left = `${left}px`;
+            content.style.top = `${top}px`;
+            
+            // 添加点击效果
+            addClickEffect(rect.left, rect.top);
+        }
+
+        // 添加点击效果
+        function addClickEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.classList.add('click-effect');
+            effect.style.left = `${x}px`;
+            effect.style.top = `${y}px`;
+            document.body.appendChild(effect);
+            
+            setTimeout(() => {
+                effect.remove();
+            }, 600);
+        }
+
+        // 为所有标记点和器官列表项添加点击事件
+        markers.forEach(marker => {
+            marker.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showContent(marker);
+            });
+
+            // 鼠标悬停显示工具提示
+            marker.addEventListener('mouseenter', (e) => {
+                const name = marker.getAttribute('data-name');
+                tooltip.textContent = name;
+                tooltip.style.left = e.clientX + 10 + 'px';
+                tooltip.style.top = e.clientY - 30 + 'px';
+                tooltip.classList.add('show');
+            });
+
+            marker.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('show');
+            });
+
+            marker.addEventListener('mousemove', (e) => {
+                tooltip.style.left = e.clientX + 10 + 'px';
+                tooltip.style.top = e.clientY - 30 + 'px';
+            });
+        });
+
+        organItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showContent(item);
+            });
+        });
+
+        // 点击内容区域外部关闭内容
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.content') && 
+                !event.target.classList.contains('marker') &&
+                !event.target.classList.contains('organ-item') &&
+                !event.target.classList.contains('organ-color') &&
+                !event.target.classList.contains('organ-name')) {
+                content.style.display = 'none';
+                content.classList.remove('show');
+                
+                // 移除高亮
+                markers.forEach(m => {
+                    m.classList.remove('active');
+                });
+                organItems.forEach(o => {
+                    o.classList.remove('active');
+                });
+            }
+        });
+
+        // 键盘事件
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                content.style.display = 'none';
+                content.classList.remove('show');
+                
+                // 移除高亮
+                markers.forEach(m => {
+                    m.classList.remove('active');
+                });
+                organItems.forEach(o => {
+                    o.classList.remove('active');
+                });
+            }
+        });
+
+        // 防止内容被拖拽
+        content.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

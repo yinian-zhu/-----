@@ -1,0 +1,1198 @@
+<body>
+    <div>
+      <meta charset="utf-8"/>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+      <meta name="description" content="七鳃鳗数据网站"/>
+      <meta name="keywords" content="七鳃鳗数据网页"/>
+      <meta name="author" content="Lapus"/>
+      <title>七鳃鳗数据网站基因注释网页
+      </title>
+       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <head>
+        <link rel="stylesheet" href="../css/111.css" />  
+        <style>
+          :root {
+            --primary: #1e88e5;
+            --primary-light: #64b5f6;
+            --primary-dark: #1565c0;
+            --secondary: #f5f5f5;
+            --accent: #0d47a1;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --card-bg: #ffffff;
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, transparent 99%, rgba(30, 136, 229, 0.03) 99%),
+                linear-gradient(0deg, transparent 99%, rgba(30, 136, 229, 0.03) 99%);
+            background-size: 30px 30px;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+        
+        .dna-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .dna-icon::before,
+        .dna-icon::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .dna-icon::after {
+            left: calc(50% + 20px);
+        }
+        
+        .dna-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: dnaFloat 3s infinite ease-in-out;
+        }
+        
+        .dna-node:nth-child(1) {
+            top: 10%;
+            animation-delay: 0s;
+        }
+        
+        .dna-node:nth-child(2) {
+            top: 30%;
+            animation-delay: 0.2s;
+        }
+        
+        .dna-node:nth-child(3) {
+            top: 50%;
+            animation-delay: 0.4s;
+        }
+        
+        .dna-node:nth-child(4) {
+            top: 70%;
+            animation-delay: 0.6s;
+        }
+        
+        .dna-node:nth-child(5) {
+            top: 90%;
+            animation-delay: 0.8s;
+        }
+        
+        @keyframes dnaFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .search-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .search-container h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .search-field {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .search-field label {
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-box {
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid #e0e0e0;
+            background: white;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.2);
+        }
+        
+        .search-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .example-hints {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .example-hint {
+            background: rgba(30, 136, 229, 0.08);
+            border: 1px solid rgba(30, 136, 229, 0.2);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--primary);
+        }
+        
+        .example-hint:hover {
+            background: rgba(30, 136, 229, 0.15);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 136, 229, 0.3);
+        }
+        
+        .result-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .result-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-secondary {
+            background: rgba(30, 136, 229, 0.08);
+            color: var(--primary);
+            border: 1px solid rgba(30, 136, 229, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(30, 136, 229, 0.15);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 0 0 1px #e0e0e0;
+        }
+        
+        th {
+            background: rgba(30, 136, 229, 0.05);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: var(--transition);
+        }
+        
+        tr:hover td {
+            background: rgba(30, 136, 229, 0.03);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .pagination select {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        
+        .pagination button {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .pagination button:hover {
+            background: rgba(30, 136, 229, 0.05);
+            border-color: var(--primary);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .current-page {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            display: none;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .search-fields {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .pagination {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        
+        
+        
+        /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+        </style>
+      </head>
+      <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+                  <li class="nav-item dropdown">
+                    <a href="#" data-bs-toggle="dropdown" class="nav-link dropdown-toggle">帮助</a>
+                    <ul class="dropdown-menu">
+                     
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="分类学网页1.html"  class="dropdown-item ">数据统计</a>
+                       
+                      </li>
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="数据统计网页.html"  class="dropdown-item ">数据统计</a>
+                       
+                      </li>
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="数据网页.html"  class="dropdown-item ">数据</a>
+                       
+                      </li>
+                      <li class="nav-item">
+                        <a href="./pricing.html" class="dropdown-item">用户教程</a>
+                      </li>
+                      <li class="nav-item">
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                      </li>
+                    </ul>
+                      
+                    </li>
+                      <div class="dropdown-menu dropdown-lg">
+                    </li>
+                        </li>
+                  </ul>
+                    </li>
+                  </ul>
+                  <!-- /.navbar-nav -->
+                  <div class="offcanvas-footer d-lg-none">
+                    
+                      <nav class="nav social social-white mt-4">
+                        <a href="#"><i class="uil uil-twitter">
+                          </i></a>
+                        <a href="#"><i class="uil uil-facebook-f">
+                          </i></a>
+                        <a href="#"><i class="uil uil-dribbble">
+                          </i></a>
+                        <a href="#"><i class="uil uil-instagram">
+                          </i></a>
+                        <a href="#"><i class="uil uil-youtube">
+                          </i></a>
+                      </nav>
+                      <!-- /.social -->
+                  </div>
+                </div>
+                  <!-- /.offcanvas-footer -->
+              </div>
+                <!-- /.offcanvas-body -->
+        </div>
+              <!-- /.navbar-collapse -->
+              
+              <!-- /.navbar-other -->
+  </div>
+            <!-- /.container -->
+      
+          
+          
+          <div class="container">
+        <header>
+            <div class="dna-icon">
+                <div class="dna-node"></div>
+                <div class="dna-node"></div>
+                <div class="dna-node"></div>
+                <div class="dna-node"></div>
+                <div class="dna-node"></div>
+            </div>
+            <h1>基因搜索与注释系统</h1>
+            <p>探索基因的奥秘 - 高级基因数据检索与注释平台</p>
+        </header>
+        
+        <div class="search-container">
+            <h2>🔍 搜索条件</h2>
+            <div class="search-fields">
+                <div class="search-field">
+                    <label for="region">🌍 按地区</label>
+                    <select id="region" class="search-box">
+                        <option value="">请选择地区</option>
+                        <option value="Anneissia japonica">Anneissia japonica</option>
+                        <option value="Ambystoma mexicanum">Ambystoma mexicanum</option>
+                        <option value="Amphimedea queenslandica">Amphimedea queenslandica</option>
+                        <option value="Arabidopsis thaliana">Arabidopsis thaliana</option>
+                        <option value="Drosophila melanogaster">Drosophila melanogaster</option>
+                        <option value="Homo sapiens">Homo sapiens</option>
+                        <option value="Mus musculus">Mus musculus</option>
+                        <option value="Saccharomyces cerevisiae">Saccharomyces cerevisiae</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="database">🗄️ 按数据库</label>
+                    <select id="database" class="search-box">
+                        <option value="">请选择数据库</option>
+                        <option value="PFAM">PFAM</option>
+                        <option value="PANTHER">PANTHER</option>
+                        <option value="SWISSPROT">SWISSPROT</option>
+                        <option value="NCBI">NCBI</option>
+                        <option value="ENSEMBL">ENSEMBL</option>
+                        <option value="UNIPROT">UNIPROT</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="gene">🧬 按基因</label>
+                    <input type="text" id="gene" class="search-box" placeholder="请输入基因ID或名称">
+                </div>
+            </div>
+            
+            <div class="search-actions">
+                <div class="example-hints">
+                    <div class="example-hint" onclick="showExample('region')">示例: Arabidopsis thaliana</div>
+                    <div class="example-hint" onclick="showExample('gene')">示例:gene-LOC117099845</div>
+                    <div class="example-hint" onclick="showExample('database')">示例: PANTHER</div>
+                </div>
+                <button class="btn btn-primary" onclick="search()">
+                    <span>搜索</span>
+                    <span>🔍</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <div class="result-header">
+                <h2>📊 基因注释结果</h2>
+                <div class="result-actions">
+                    <button class="btn btn-secondary" onclick="downloadResults()">
+                        <span>下载所有</span>
+                        <span>📥</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="printResults()">
+                        <span>打印结果</span>
+                        <span>🖨️</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="no-results" id="no-results">
+                <h3>未找到匹配的基因记录</h3>
+                <p>请尝试调整搜索条件或使用示例提示</p>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>基因 ID</th>
+                        <th>数据库</th>
+                        <th>注释 ID</th>
+                        <th>注释内容</th>
+                        <th>JBrowse</th>
+                    </tr>
+                </thead>
+                <tbody id="search-results">
+                    <!-- 搜索结果将显示在这里 -->
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-controls">
+                    <select id="itemsPerPage" onchange="changeItemsPerPage()">
+                        <option value="10">每页10条</option>
+                        <option value="20">每页20条</option>
+                        <option value="40">每页40条</option>
+                    </select>
+                    <button onclick="prevPage()">上一页</button>
+                    <span id="currentPageInfo" class="current-page"></span>
+                    <button onclick="nextPage()">下一页</button>
+                </div>
+                <div class="pagination-info">
+                    共 <span id="totalItems">0</span> 条记录
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let data = [
+            { id: 'gene-LOC117099811', db: 'PANTHER', annotationId: 'PTHR12829', note: 'N6-ADENOSINE-METHYLTRANSFERASE', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099809', db: 'PANTHER', annotationId: 'PTHR45700', note: 'UBIQUITIN-PROTEIN LIGASE E3C', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099811', db: 'PFAM', annotationId: 'PF00629', note: 'MAM domain, meprin/A5/mu', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099812', db: 'PANTHER', annotationId: 'PTHR24358', note: 'RIBOSOMAL PROTEIN L22', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099813', db: 'SWISSPROT', annotationId: 'P12345', note: 'HEMOGLOBIN SUBUNIT ALPHA', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099814', db: 'PFAM', annotationId: 'PF00001', note: '7 transmembrane receptor', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099815', db: 'PANTHER', annotationId: 'PTHR11914', note: 'SERINE/THREONINE-PROTEIN KINASE', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099816', db: 'SWISSPROT', annotationId: 'P67890', note: 'CYTOCHROME C OXIDASE', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099817', db: 'PFAM', annotationId: 'PF00400', note: 'WD domain, G-beta repeat', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099818', db: 'PANTHER', annotationId: 'PTHR24019', note: 'ACTIN-RELATED PROTEIN 2/3 COMPLEX SUBUNIT', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099819', db: 'SWISSPROT', annotationId: 'P24678', note: 'TRYPSIN-1 PRECURSOR', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'gene-LOC117099820', db: 'PFAM', annotationId: 'PF07690', note: 'Major Facilitator Superfamily', browse: 'JBrowse', region: 'Anneissia japonica' },
+            { id: 'CapteG100120', db: 'PFAM', annotationId: 'PF00271', note: 'Helicase conserved C-terminal domain', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'CapteG100121', db: 'PANTHER', annotationId: 'PTHR11915', note: 'RNA-binding protein', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'CapteG100122', db: 'SWISSPROT', annotationId: 'P12346', note: 'DNA-directed RNA polymerase', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099821', db: 'PFAM', annotationId: 'PF00076', note: 'RNA recognition motif', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099822', db: 'PANTHER', annotationId: 'PTHR24020', note: 'Transcription factor', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099823', db: 'SWISSPROT', annotationId: 'P24679', note: 'Ribosomal protein S6', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099824', db: 'PFAM', annotationId: 'PF00411', note: 'Steroid hormone receptor', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099825', db: 'PANTHER', annotationId: 'PTHR12830', note: 'Histone acetyltransferase', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099826', db: 'SWISSPROT', annotationId: 'P67891', note: 'Cytochrome b', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099827', db: 'PFAM', annotationId: 'PF00069', note: 'Protein kinase domain', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099828', db: 'PANTHER', annotationId: 'PTHR45701', note: 'Zinc finger protein', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099829', db: 'SWISSPROT', annotationId: 'P12347', note: 'Heat shock protein', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099830', db: 'PFAM', annotationId: 'PF00096', note: 'Zinc finger, C2H2 type', browse: 'JBrowse', region: 'Ambystoma mexicanum' },
+            { id: 'gene-LOC117099831', db: 'PANTHER', annotationId: 'PTHR11916', note: 'G-protein coupled receptor', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099832', db: 'SWISSPROT', annotationId: 'P24680', note: 'Photosystem I reaction center subunit', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099833', db: 'PFAM', annotationId: 'PF00560', note: 'Leucine Rich Repeat', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099834', db: 'PANTHER', annotationId: 'PTHR24021', note: 'Calcium-binding protein', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099835', db: 'SWISSPROT', annotationId: 'P67892', note: 'ATP synthase subunit', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099836', db: 'PFAM', annotationId: 'PF00005', note: 'ABC transporter', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099837', db: 'PANTHER', annotationId: 'PTHR12831', note: 'DNA repair protein', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099838', db: 'SWISSPROT', annotationId: 'P12348', note: 'Peroxidase', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099839', db: 'PFAM', annotationId: 'PF00106', note: 'short chain dehydrogenase', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099840', db: 'PANTHER', annotationId: 'PTHR45702', note: 'Ubiquitin-conjugating enzyme', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099841', db: 'SWISSPROT', annotationId: 'P24681', note: 'Glutathione S-transferase', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099842', db: 'PFAM', annotationId: 'PF00067', note: 'Cytochrome P450', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099843', db: 'PANTHER', annotationId: 'PTHR11917', note: 'Myosin heavy chain', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099844', db: 'SWISSPROT', annotationId: 'P67893', note: 'Actin', browse: 'JBrowse', region: 'Arabidopsis thaliana' },
+            { id: 'gene-LOC117099845', db: 'PFAM', annotationId: 'PF00041', note: 'Fibronectin type III domain', browse: 'JBrowse', region: 'Arabidopsis thaliana' }
+        ];
+
+        // 显示示例输入
+        function showExample(type) {
+            if (type === 'region') {
+                document.getElementById('region').value = 'Arabidopsis thaliana';
+            } else if (type === 'gene') {
+                document.getElementById('gene').value = 'gene-LOC117099845';
+            } else if (type === 'database') {
+                document.getElementById('database').value = 'PFAM';
+            }
+        }
+
+        // 执行搜索
+        function search() {
+            const region = document.getElementById('region').value;
+            const database = document.getElementById('database').value;
+            const gene = document.getElementById('gene').value.trim().toLowerCase();
+            
+            const filteredData = data.filter(item => {
+                const regionMatch = region === '' || item.region === region;
+                const databaseMatch = database === '' || item.db === database;
+                const geneMatch = gene === '' || 
+                    item.id.toLowerCase().includes(gene) || 
+                    item.note.toLowerCase().includes(gene);
+                
+                return regionMatch && databaseMatch && geneMatch;
+            });
+            
+            currentPage = 1;
+            renderResults(filteredData);
+            document.getElementById('result-container').style.display = 'block';
+            document.getElementById('result-container').classList.add('fade-in');
+        }
+
+        // 渲染搜索结果
+        function renderResults(filteredData) {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedData = filteredData.slice(start, end);
+            const resultsDiv = document.getElementById('search-results');
+            const noResultsDiv = document.getElementById('no-results');
+            
+            // 清空之前的搜索结果
+            resultsDiv.innerHTML = '';
+            
+            if (paginatedData.length === 0) {
+                // 显示无结果消息
+                noResultsDiv.style.display = 'block';
+                document.querySelector('table').style.display = 'none';
+                document.querySelector('.pagination').style.display = 'none';
+            } else {
+                // 显示搜索结果
+                noResultsDiv.style.display = 'none';
+                document.querySelector('table').style.display = 'table';
+                document.querySelector('.pagination').style.display = 'flex';
+                
+                paginatedData.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td>${item.db}</td>
+                        <td>${item.annotationId}</td>
+                        <td>${item.note}</td>
+                        <td><a href="#">${item.browse}</a></td>
+                    `;
+                    resultsDiv.appendChild(row);
+                });
+            }
+            
+            renderPagination(filteredData);
+            document.getElementById('totalItems').textContent = filteredData.length;
+        }
+
+        // 更改每页显示条数
+        function changeItemsPerPage() {
+            itemsPerPage = parseInt(document.getElementById('itemsPerPage').value);
+            currentPage = 1;
+            renderResults(data);
+        }
+
+        // 上一页
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderResults(data);
+            }
+        }
+
+        // 下一页
+        function nextPage() {
+            const pageCount = Math.ceil(data.length / itemsPerPage);
+             if (currentPage < pageCount) {
+                 currentPage++;
+                 renderResults(data);
+             }
+        }
+
+        // 渲染分页信息
+        function renderPagination(filteredData) {
+            const pageCount = Math.ceil(filteredData.length / itemsPerPage);
+            const paginationDiv = document.getElementById('currentPageInfo');
+            paginationDiv.textContent = `第 ${currentPage} 页 / 共 ${pageCount} 页`;
+        }
+
+        // 下载所有结果
+        function downloadResults() {
+            const table = document.getElementById('search-results');
+            if (table.rows.length === 0) {
+                alert('没有可下载的数据');
+                return;
+            }
+            
+            let csvContent = "基因ID,数据库,注释ID,注释内容,JBrowse\n";
+            
+            for (let i = 0; i < table.rows.length; i++) {
+                const row = table.rows[i];
+                const rowData = [];
+                for (let j = 0; j < row.cells.length; j++) {
+                    let cellContent = row.cells[j].textContent;
+                    // 处理可能包含逗号的内容
+                    if (cellContent.includes(',')) {
+                        cellContent = `"${cellContent}"`;
+                    }
+                    rowData.push(cellContent);
+                }
+                csvContent += rowData.join(',') + '\n';
+            }
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'gene_annotations.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 打印结果
+        function printResults() {
+            window.print();
+        }
+
+        // 初始加载时显示一些示例数据
+        window.onload = function() {
+            renderResults(data.slice(0, 10));
+            document.getElementById('result-container').style.display = 'block';
+        };
+    </script>
+  </body>

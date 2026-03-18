@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基因网络搜索 - 高级可视化系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+           padding-top: 50px; /* 顶部内边距 */
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-size: 2.5em;
+            color: #28a745;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(40, 167, 69, 0.2);
+        }
+
+        .tagline {
+            color: #495057;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .control-card {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-card h3 {
+            color: #1e7e34;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e7e34;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #c8e6c9;
+            border-radius: 8px;
+            background: white;
+            color: #1e7e34;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #218838, #1e7e34);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .data-card {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .data-card h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 0.85em;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .network-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .network-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .network-title {
+            color: #1e7e34;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .network-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .network-btn {
+            background: rgba(40, 167, 69, 0.1);
+            color: #1e7e34;
+            border: 1px solid #c8e6c9;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .network-btn.active {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border-color: #28a745;
+        }
+
+        .network-container {
+            position: relative;
+            height: 600px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        #gene-network {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .gene-details {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .gene-details h4 {
+            color: #1e7e34;
+            margin-bottom: 10px;
+        }
+
+        .gene-details p {
+            color: #6c757d;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .expression-chart {
+            height: 200px;
+            margin-top: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+        }
+
+        #expressionChart {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #198754, #157347);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #28a745;
+            font-size: 1.2em;
+            z-index: 100;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .network-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .network-container {
+                height: 500px;
+            }
+        }
+
+
+         /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+    </style>
+</head>
+<body>
+
+   <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">🧬 基因网络搜索</div>
+            <div class="tagline">高级可视化分析系统</div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="control-card">
+                    <h3>🔍 网络搜索</h3>
+                    
+                    <div class="form-group">
+                        <label for="stage">阶段:</label>
+                        <select id="stage">
+                            <option value="development">发育阶段</option>
+                            <option value="adult">成人组织/器官</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="geneId">基因 ID:</label>
+                        <input type="text" id="geneId" placeholder="请输入基因ID">
+                        <div id="geneSuggestions" style="margin-top: 5px; font-size: 0.8em; color: #6c757d;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="relatedGenes">最相关的基因:</label>
+                        <input type="number" id="relatedGenes" placeholder="例如: 20" value="10" min="1" max="20">
+                    </div>
+
+                    <div class="btn-group">
+                        <button onclick="searchData()">🔍 搜索</button>
+                        <button type="button" onclick="resetForm()">🔄 重置</button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h3>📊 网络统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="label">节点数</div>
+                            <div class="value" id="nodeCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">边数</div>
+                            <div class="value" id="edgeCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">密度</div>
+                            <div class="value" id="networkDensity">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">平均度</div>
+                            <div class="value" id="avgDegree">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <h3>💾 数据导出</h3>
+                    <div class="btn-group">
+                        <button onclick="exportNetwork()">CSV</button>
+                        <button onclick="downloadNetwork()">PNG</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="network-section">
+                <div class="network-header">
+                    <h2 class="network-title">基因网络可视化</h2>
+                    <div class="network-controls">
+                        <button class="network-btn active" onclick="changeLayout('force')">⚡ 力导向布局</button>
+                        <button class="network-btn" onclick="changeLayout('circle')">⭕ 圆形布局</button>
+                        <button class="network-btn" onclick="changeLayout('grid')">📋 网格布局</button>
+                    </div>
+                </div>
+
+                <div class="network-container">
+                    <canvas id="gene-network"></canvas>
+                    <div id="loading" class="loading" style="display: none;">正在生成网络图...</div>
+                </div>
+
+                <div class="gene-details">
+                    <h4>基因详情</h4>
+                    <p id="geneDescription">选择一个基因节点查看详细信息...</p>
+                    <div class="expression-chart">
+                        <canvas id="expressionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 丰富的基因数据
+        const geneData = {
+            "development": {
+                "AMEX60DD000002": {
+                    description: "包含卷曲螺旋结构域的蛋白质149-A，未表征。",
+                    function: "转录调控",
+                    pathway: "Wnt信号通路",
+                    relatedGenes: ["AMEX60DD000003", "AMEX60DD000004", "AMEX60DD000005", "AMEX60DD000006", "AMEX60DD000007", "AMEX60DD000008", "AMEX60DD000009", "AMEX60DD000010", "AMEX60DD000011", "AMEX60DD000012"],
+                    expression: [10, 20, 30, 25, 15, 22, 18, 24, 16, 26]
+                },
+                "AMEX60DD000003": {
+                    description: "膜的组成部分，钠：神经递质同向转运蛋白，SLC6A7。",
+                    function: "神经递质转运",
+                    pathway: "神经发育",
+                    relatedGenes: ["AMEX60DD000002", "AMEX60DD000005", "AMEX60DD000008", "AMEX60DD000009", "AMEX60DD000013", "AMEX60DD000014", "AMEX60DD000015", "AMEX60DD000016", "AMEX60DD000017", "AMEX60DD000018"],
+                    expression: [15, 25, 35, 30, 20, 28, 22, 32, 18, 30]
+                },
+                "AMEX60DD000004": {
+                    description: "紫外线辐射抗性蛋白/自噬相关蛋白14。",
+                    function: "自噬调控",
+                    pathway: "细胞自噬",
+                    relatedGenes: ["AMEX60DD000002", "AMEX60DD000008", "AMEX60DD000010", "AMEX60DD000019", "AMEX60DD000020", "AMEX60DD000021", "AMEX60DD000022", "AMEX60DD000023", "AMEX60DD000024", "AMEX60DD000025"],
+                    expression: [20, 30, 40, 35, 25, 33, 27, 37, 23, 35]
+                },
+                "AMEX60DD000005": {
+                    description: "锌指蛋白，转录因子。",
+                    function: "转录调控",
+                    pathway: "基因表达调控",
+                    relatedGenes: ["AMEX60DD000003", "AMEX60DD000002", "AMEX60DD000026", "AMEX60DD000027", "AMEX60DD000028", "AMEX60DD000029", "AMEX60DD000030", "AMEX60DD000031", "AMEX60DD000032", "AMEX60DD000033"],
+                    expression: [18, 28, 38, 33, 23, 31, 25, 35, 21, 33]
+                },
+                "AMEX60DD000006": {
+                    description: "细胞周期调控蛋白，参与细胞分裂。",
+                    function: "细胞周期调控",
+                    pathway: "细胞分裂",
+                    relatedGenes: ["AMEX60DD000002", "AMEX60DD000015", "AMEX60DD000016", "AMEX60DD000034", "AMEX60DD000035", "AMEX60DD000036", "AMEX60DD000037", "AMEX60DD000038", "AMEX60DD000039", "AMEX60DD000040"],
+                    expression: [16, 26, 36, 31, 21, 29, 23, 33, 19, 31]
+                }
+            },
+            "adult": {
+                "AMEX60DD000002": {
+                    description: "包含卷曲螺旋结构域的蛋白质149-A，未表征。",
+                    function: "转录调控",
+                    pathway: "Wnt信号通路",
+                    relatedGenes: ["AMEX60DD000006", "AMEX60DD000007", "AMEX60DD000011", "AMEX60DD000012", "AMEX60DD000015", "AMEX60DD000016", "AMEX60DD000017", "AMEX60DD000018", "AMEX60DD000019", "AMEX60DD000020"],
+                    expression: [20, 30, 40, 35, 25, 33, 27, 37, 23, 35]
+                },
+                "AMEX60DD000004": {
+                    description: "紫外线辐射抗性蛋白/自噬相关蛋白14。",
+                    function: "自噬调控",
+                    pathway: "细胞自噬",
+                    relatedGenes: ["AMEX60DD000002", "AMEX60DD000008", "AMEX60DD000013", "AMEX60DD000021", "AMEX60DD000022", "AMEX60DD000023", "AMEX60DD000024", "AMEX60DD000025", "AMEX60DD000026", "AMEX60DD000027"],
+                    expression: [25, 35, 45, 40, 30, 38, 32, 42, 28, 40]
+                },
+                "AMEX60DD000006": {
+                    description: "细胞周期调控蛋白，参与细胞分裂。",
+                    function: "细胞周期调控",
+                    pathway: "细胞分裂",
+                    relatedGenes: ["AMEX60DD000002", "AMEX60DD000015", "AMEX60DD000016", "AMEX60DD000028", "AMEX60DD000029", "AMEX60DD000030", "AMEX60DD000031", "AMEX60DD000032", "AMEX60DD000033", "AMEX60DD000034"],
+                    expression: [18, 28, 38, 33, 23, 31, 25, 35, 21, 33]
+                }
+            }
+        };
+
+        // 全局变量
+        let networkData = { nodes: [], edges: [] };
+        let selectedNode = null;
+        let currentLayout = 'force';
+        let animationId = null;
+
+        // 基因ID建议
+        function updateGeneSuggestions() {
+            const input = document.getElementById('geneId').value.toLowerCase();
+            const stage = document.getElementById('stage').value;
+            const genes = Object.keys(geneData[stage]);
+            const suggestions = genes.filter(gene => gene.toLowerCase().includes(input)).slice(0, 5);
+            
+            const suggestionsDiv = document.getElementById('geneSuggestions');
+            if (suggestions.length > 0) {
+                suggestionsDiv.innerHTML = '建议: ' + suggestions.join(', ');
+            } else {
+                suggestionsDiv.innerHTML = '';
+            }
+        }
+
+        // 搜索函数
+        function searchData() {
+            const stage = document.getElementById('stage').value;
+            const geneId = document.getElementById('geneId').value.toUpperCase();
+            const relatedGenes = parseInt(document.getElementById('relatedGenes').value);
+
+            if (!geneId) {
+                alert('请输入基因ID');
+                return;
+            }
+
+            if (!geneData[stage][geneId]) {
+                alert('未找到该基因ID，请检查输入或查看建议');
+                return;
+            }
+
+            if (relatedGenes < 1 || relatedGenes > 20) {
+                alert('相关基因数量应在1-20之间');
+                return;
+            }
+
+            // 显示加载动画
+            document.getElementById('loading').style.display = 'block';
+
+            // 延迟执行以显示加载动画
+            setTimeout(() => {
+                generateNetworkData(stage, geneId, relatedGenes);
+                drawNetwork();
+                updateNetworkStats();
+                showNotification('网络图已更新');
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }
+
+        // 生成网络数据
+        function generateNetworkData(stage, geneId, relatedGenes) {
+            const geneInfo = geneData[stage][geneId];
+            
+            // 创建中心节点
+            const centerNode = {
+                id: geneId,
+                label: geneId,
+                description: geneInfo.description,
+                function: geneInfo.function,
+                pathway: geneInfo.pathway,
+                expression: geneInfo.expression,
+                x: 0,
+                y: 0,
+                isCenter: true
+            };
+            
+            const nodes = [centerNode];
+            const edges = [];
+            
+            // 添加相关基因节点
+            geneInfo.relatedGenes.slice(0, relatedGenes).forEach((relatedGene, index) => {
+                const relatedGeneInfo = geneData[stage][relatedGene];
+                const angle = (index / relatedGenes) * 2 * Math.PI;
+                const radius = 200;
+                
+                const node = {
+                    id: relatedGene,
+                    label: relatedGene,
+                    description: relatedGeneInfo?.description || '未知基因',
+                    function: relatedGeneInfo?.function || '未知功能',
+                    pathway: relatedGeneInfo?.pathway || '未知通路',
+                    expression: relatedGeneInfo?.expression || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    x: Math.cos(angle) * radius,
+                    y: Math.sin(angle) * radius,
+                    isCenter: false
+                };
+                
+                nodes.push(node);
+                edges.push({ source: geneId, target: relatedGene });
+            });
+            
+            networkData = { nodes, edges };
+        }
+
+        // 绘制网络图
+        function drawNetwork() {
+            const canvas = document.getElementById('gene-network');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置画布尺寸
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制边
+            ctx.strokeStyle = '#6c757d';
+            ctx.lineWidth = 2;
+            
+            networkData.edges.forEach(edge => {
+                const sourceNode = networkData.nodes.find(n => n.id === edge.source);
+                const targetNode = networkData.nodes.find(n => n.id === edge.target);
+                
+                if (sourceNode && targetNode) {
+                    ctx.beginPath();
+                    ctx.moveTo(centerX + sourceNode.x, centerY + sourceNode.y);
+                    ctx.lineTo(centerX + targetNode.x, centerY + targetNode.y);
+                    ctx.stroke();
+                }
+            });
+            
+            // 绘制节点
+            networkData.nodes.forEach(node => {
+                const x = centerX + node.x;
+                const y = centerY + node.y;
+                
+                // 绘制节点
+                ctx.beginPath();
+                ctx.arc(x, y, node.isCenter ? 20 : 15, 0, 2 * Math.PI);
+                
+                if (selectedNode && selectedNode.id === node.id) {
+                    ctx.fillStyle = '#ffc107'; // 选中节点颜色
+                    ctx.strokeStyle = '#e0a800';
+                    ctx.lineWidth = 3;
+                } else if (node.isCenter) {
+                    ctx.fillStyle = '#dc3545'; // 中心节点颜色
+                    ctx.strokeStyle = '#c82333';
+                    ctx.lineWidth = 2;
+                } else {
+                    ctx.fillStyle = '#28a745'; // 普通节点颜色
+                    ctx.strokeStyle = '#1e7e34';
+                    ctx.lineWidth = 2;
+                }
+                
+                ctx.fill();
+                ctx.stroke();
+                
+                // 绘制标签
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(node.label, x, y + 35);
+            });
+            
+            // 添加点击事件
+            canvas.onclick = function(event) {
+                const rect = canvas.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                
+                // 检查是否点击了节点
+                for (let i = 0; i < networkData.nodes.length; i++) {
+                    const node = networkData.nodes[i];
+                    const nodeX = centerX + node.x;
+                    const nodeY = centerY + node.y;
+                    const distance = Math.sqrt((x - nodeX) ** 2 + (y - nodeY) ** 2);
+                    
+                    if (distance <= (node.isCenter ? 20 : 15)) {
+                        selectedNode = node;
+                        updateGeneDetails(node);
+                        drawNetwork(); // 重新绘制以显示选中状态
+                        break;
+                    }
+                }
+            };
+        }
+
+        // 更新基因详情
+        function updateGeneDetails(node) {
+            document.getElementById('geneDescription').innerHTML = `
+                <strong>基因ID:</strong> ${node.id}<br>
+                <strong>描述:</strong> ${node.description}<br>
+                <strong>功能:</strong> ${node.function}<br>
+                <strong>通路:</strong> ${node.pathway}
+            `;
+            
+            // 绘制表达量图表
+            drawExpressionChart(node.expression);
+        }
+
+        // 绘制表达量图表
+        function drawExpressionChart(expression) {
+            const canvas = document.getElementById('expressionChart');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            const padding = 30;
+            const chartWidth = canvas.width - 2 * padding;
+            const chartHeight = canvas.height - 2 * padding;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (!expression || expression.length === 0) return;
+            
+            const maxValue = Math.max(...expression);
+            const barWidth = chartWidth / expression.length - 5;
+            
+            // 绘制坐标轴
+            ctx.strokeStyle = '#6c757d';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+            
+            // 绘制柱状图
+            for (let i = 0; i < expression.length; i++) {
+                const x = padding + i * (chartWidth / expression.length) + 2.5;
+                const height = (expression[i] / maxValue) * chartHeight;
+                const y = canvas.height - padding - height;
+                
+                ctx.fillStyle = '#28a745';
+                ctx.fillRect(x, y, barWidth, height);
+                
+                // 绘制数值
+                ctx.fillStyle = '#333';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(expression[i], x + barWidth / 2, y - 5);
+                
+                // 绘制标签
+                ctx.fillText(`样本${i+1}`, x + barWidth / 2, canvas.height - 10);
+            }
+        }
+
+        // 更新网络统计
+        function updateNetworkStats() {
+            const nodes = networkData.nodes.length;
+            const edges = networkData.edges.length;
+            const density = nodes > 1 ? (edges * 2) / (nodes * (nodes - 1)) : 0;
+            const avgDegree = nodes > 0 ? (edges * 2) / nodes : 0;
+            
+            document.getElementById('nodeCount').textContent = nodes;
+            document.getElementById('edgeCount').textContent = edges;
+            document.getElementById('networkDensity').textContent = density.toFixed(3);
+            document.getElementById('avgDegree').textContent = avgDegree.toFixed(2);
+        }
+
+        // 切换布局
+        function changeLayout(layout) {
+            currentLayout = layout;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.network-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (networkData.nodes.length > 0) {
+                // 重新生成网络数据以应用新布局
+                const stage = document.getElementById('stage').value;
+                const geneId = networkData.nodes[0].id;
+                const relatedGenes = networkData.edges.length;
+                
+                generateNetworkData(stage, geneId, relatedGenes);
+                drawNetwork();
+            }
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('stage').value = 'development';
+            document.getElementById('geneId').value = '';
+            document.getElementById('relatedGenes').value = '10';
+            document.getElementById('geneDescription').innerHTML = '选择一个基因节点查看详细信息...';
+            document.getElementById('geneSuggestions').innerHTML = '';
+            
+            // 清空网络
+            const canvas = document.getElementById('gene-network');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 清空表达量图表
+            const exprCanvas = document.getElementById('expressionChart');
+            const exprCtx = exprCanvas.getContext('2d');
+            exprCtx.clearRect(0, 0, exprCanvas.width, exprCanvas.height);
+            
+            // 清空统计
+            document.getElementById('nodeCount').textContent = '0';
+            document.getElementById('edgeCount').textContent = '0';
+            document.getElementById('networkDensity').textContent = '0';
+            document.getElementById('avgDegree').textContent = '0';
+            
+            networkData = { nodes: [], edges: [] };
+            selectedNode = null;
+            
+            showNotification('表单已重置');
+        }
+
+        // 导出网络数据
+        function exportNetwork() {
+            if (networkData.nodes.length === 0) {
+                alert('请先生成网络图');
+                return;
+            }
+            
+            let csvContent = 'ID,Description,Function,Pathway\n';
+            networkData.nodes.forEach(node => {
+                csvContent += `${node.id},"${node.description}","${node.function}","${node.pathway}"\n`;
+            });
+            
+            csvContent += '\nSource,Target\n';
+            networkData.edges.forEach(edge => {
+                csvContent += `${edge.source},${edge.target}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'gene_network_data.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('网络数据已导出');
+        }
+
+        // 下载网络图
+        function downloadNetwork() {
+            const canvas = document.getElementById('gene-network');
+            if (canvas.width === 0 || canvas.height === 0) {
+                alert('请先生成网络图');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'gene_network.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            showNotification('网络图已下载');
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+
+        // 初始化
+        window.onload = function() {
+            // 添加输入事件监听器
+            document.getElementById('geneId').addEventListener('input', updateGeneSuggestions);
+            
+            // 默认显示提示
+            document.getElementById('geneDescription').innerHTML = `
+                <strong>欢迎使用基因网络搜索系统</strong><br>
+                请输入基因ID并点击搜索生成网络图<br>
+                支持的基因ID: ${Object.keys(geneData.development).slice(0, 5).join(', ')}...
+            `;
+        };
+    </script>
+</body>
+</html>

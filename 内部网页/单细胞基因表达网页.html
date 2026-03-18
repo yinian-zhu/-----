@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七鳃鳗单细胞基因表达数据库</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --ocean-blue: #4974ac;
+            --light-blue: #78aeeb;
+            --teal: #2a9d8f;
+            --light-teal: #8ab6d6;
+            --sand: #e9c46a;
+            --coral: #e76f51;
+            --white: #ffffff;
+            --dark-blue: #0a2a5e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--ocean-blue), var(--dark-blue));
+            color: var(--white);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+             padding-top: 50px; /* 顶部内边距 */
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+        
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--light-teal);
+        }
+        
+        select, button, input {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        select:hover, button:hover, input:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        select:focus, button:focus, input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        button {
+            background: var(--teal);
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            padding: 12px 30px;
+        }
+        
+        button:hover {
+            background: var(--light-teal);
+        }
+        
+        .images-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .images-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--light-teal);
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .images-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .image-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .image-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--light-teal);
+            text-align: center;
+        }
+        
+        .image-wrapper {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        
+        .image-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        
+        .image-wrapper:hover img {
+            transform: scale(1.05);
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--light-teal);
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+        
+        .gene-image {
+            width: 100%;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        
+        .gene-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        
+        .gene-image:hover img {
+            transform: scale(1.05);
+        }
+        
+        .no-image {
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .info-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--light-teal);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .gene-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--sand);
+        }
+        
+        /* 图片放大模态框样式 */
+     .modal {
+    display: none;
+    position: fixed;
+    z-index: 10002; /* 改为比导航栏更大的值 */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.9);
+    animation: fadeIn 0.3s;
+}
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+        
+      .close {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10003; /* 改为比模态框更大的值 */
+    transition: color 0.3s;
+}
+        
+        .close:hover {
+            color: var(--coral);
+        }
+        
+        .image-title-modal {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .ocean-decoration {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, rgba(10, 42, 94, 0.8), transparent);
+            z-index: -1;
+        }
+        
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><path d="M0 0v46.29c47.79 22.2 103.59 32.17 158 28 70.36-5.37 136.33-33.31 206.8-37.5 73.84-4.36 147.54 16.88 218.2 35.26 69.27 18 138.3 24.88 209.4 13.08 36.15-6 69.85-17.84 104.45-29.34C989.49 25 1113-14.29 1200 52.47V0z" fill="%231a4b8c" opacity=".25"/></svg>');
+            background-size: 1200px 100px;
+            animation: wave 12s linear infinite;
+        }
+        
+        .wave:nth-child(2) {
+            opacity: 0.5;
+            animation: wave 10s linear infinite reverse;
+        }
+        
+        @keyframes wave {
+            0% {
+                background-position-x: 0;
+            }
+            100% {
+                background-position-x: 1200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .charts-container, .images-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                min-width: 100%;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+                max-height: 95%;
+            }
+            
+            .close {
+                top: 10px;
+                right: 15px;
+                font-size: 30px;
+            }
+        }
+
+
+
+
+          /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+
+ 
+<!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+
+
+
+
+
+    <div class="ocean-decoration">
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>七鳃鳗单细胞基因表达数据库</h1>
+            <p class="subtitle">探索海洋生物的基因表达模式</p>
+        </header>
+        
+        <div class="controls-panel">
+            <div class="control-group">
+                <label for="species">物种:</label>
+                <select id="species">
+                    <option value="lamprey">七鳃鳗</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="stage">发育阶段:</label>
+                <select id="stage">
+                    <option value="adult">成年</option>
+                    <option value="larva">幼年</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="gene">基因:</label>
+                <select id="gene">
+                    <option value="ADIPOQ">ADIPOQ</option>
+                    <option value="ADIPOQa">ADIPOQa</option>
+                    <option value="TGM1">TGM1</option>
+                    <option value="ALDOC">ALDOC</option>
+                    <option value="SLC25A1">SLC25A1</option>
+                    <option value="CA5B">CA5B</option>
+                    <option value="UBE2C">UBE2C</option>
+                    <option value="BIRC5">BIRC5</option>
+                    <option value="COL2A1">COL2A1</option>
+                    <option value="FN1">FN1</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label for="gene-search">搜索基因图片:</label>
+                <input type="text" id="gene-search" placeholder="输入基因名称 (例如: ADIPOQ, ALDOC...)">
+            </div>
+            
+            <button id="searchBtn">搜索基因表达数据</button>
+        </div>
+        
+        <!-- 新增图片展示区域 -->
+        <div class="images-panel">
+            <h3 class="images-title">七鳃鳗单细胞分析图表</h3>
+            <div class="images-container">
+                <div class="image-card">
+                    <h4 class="image-title">细胞类型UMAP分布</h4>
+                    <div class="image-wrapper" data-image="../img/1.celltype_umap_01.png" data-title="细胞类型UMAP分布">
+                        <img src="../img/1.celltype_umap_01.png" alt="细胞类型UMAP分布">
+                    </div>
+                </div>
+                
+                <div class="image-card">
+                    <h4 class="image-title">基因表达点图</h4>
+                    <div class="image-wrapper" data-image="../img/2.1dotplot_01.png" data-title="基因表达点图">
+                        <img src="../img/2.1dotplot_01.png" alt="基因表达点图">
+                    </div>
+                </div>
+                
+                <div class="image-card">
+                    <h4 class="image-title">组合分析图</h4>
+                    <div class="image-wrapper" data-image="../img/3combined_plot_01.png" data-title="组合分析图">
+                        <img src="../img/3combined_plot_01.png" alt="组合分析图">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3 class="chart-title">细胞类型UMAP分布</h3>
+                <div class="chart-wrapper">
+                    <canvas id="umapChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3 class="chart-title">基因表达特征图</h3>
+                <div class="chart-wrapper">
+                    <canvas id="featureChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3 class="chart-title">基因表达小提琴图</h3>
+                <div class="chart-wrapper">
+                    <div class="gene-image" id="gene-image-container">
+                        <!-- 图片将在这里显示 -->
+                        <div class="no-image">请搜索基因以显示图片</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3 class="info-title">基因信息</h3>
+            <div class="gene-info">
+                <div class="info-item">
+                    <span class="info-label">基因名称:</span> <span id="geneName">ADIPOQ</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">表达细胞类型:</span> <span id="cellTypes">Adipocyte, Stromal cell</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">平均表达水平:</span> <span id="avgExpression">2.4</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">表达百分比:</span> <span id="expressionPercent">35%</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">功能描述:</span> <span id="functionDesc">与脂肪细胞分化和代谢相关</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片放大模态框 -->
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+        <div class="image-title-modal" id="modalTitle"></div>
+    </div>
+
+    <script>
+        // 模拟数据 - 基于PDF文档内容
+        const cellTypes = [
+            'Stromal cell', 'Nucleus pulposus cell', 'VLRB cell', 'Adipocyte', 
+            'VLRC cell', 'Endothelial cell', 'Chondrocytes', 'Astrocyte', 
+            'Cycling cell', 'Myeloid cell', 'Fibroblasts', 'Proliferating cell', 
+            'Red blood cells', 'Granulocyte'
+        ];
+        
+        const genes = {
+            'ADIPOQ': {
+                expression: [3.2, 1.1, 0.5, 4.8, 0.7, 1.2, 0.9, 1.5, 0.8, 1.1, 1.3, 0.6, 0.4, 0.7],
+                percent: [25, 10, 5, 75, 8, 15, 12, 18, 10, 14, 16, 8, 5, 9],
+                description: '脂肪细胞标记基因，与脂肪代谢和能量平衡相关'
+            },
+            'ADIPOQa': {
+                expression: [2.8, 0.9, 0.4, 4.5, 0.6, 1.0, 0.8, 1.3, 0.7, 1.0, 1.1, 0.5, 0.3, 0.6],
+                percent: [22, 8, 4, 70, 7, 12, 10, 15, 9, 12, 14, 7, 4, 8],
+                description: 'ADIPOQ的变体，在脂肪细胞中特异性表达'
+            },
+            'TGM1': {
+                expression: [1.2, 0.8, 0.6, 0.9, 0.5, 1.8, 2.1, 0.7, 1.5, 0.9, 1.2, 1.4, 0.3, 0.8],
+                percent: [15, 10, 8, 12, 6, 22, 26, 9, 18, 11, 15, 17, 4, 10],
+                description: '转谷氨酰胺酶，参与细胞外基质形成和细胞粘附'
+            },
+            'ALDOC': {
+                expression: [0.8, 1.2, 0.5, 0.7, 0.9, 1.1, 0.6, 3.5, 0.8, 1.0, 0.7, 0.9, 0.4, 0.6],
+                percent: [10, 15, 6, 9, 11, 14, 8, 42, 10, 12, 9, 11, 5, 8],
+                description: '醛缩酶C，在星形胶质细胞中高表达，参与糖酵解'
+            },
+            'SLC25A1': {
+                expression: [1.1, 0.9, 0.7, 0.8, 1.0, 1.5, 0.9, 2.8, 1.2, 1.1, 0.8, 1.0, 0.5, 0.7],
+                percent: [14, 11, 9, 10, 12, 18, 11, 35, 15, 14, 10, 12, 6, 9],
+                description: '线粒体载体蛋白，参与代谢物转运'
+            },
+            'CA5B': {
+                expression: [0.9, 1.0, 0.6, 0.7, 0.8, 1.3, 1.1, 2.5, 1.0, 0.9, 0.7, 0.8, 0.4, 0.6],
+                percent: [11, 12, 8, 9, 10, 16, 14, 30, 12, 11, 9, 10, 5, 8],
+                description: '碳酸酐酶，参与酸碱平衡和二氧化碳运输'
+            },
+            'UBE2C': {
+                expression: [1.5, 1.8, 0.9, 1.2, 1.1, 1.4, 1.3, 1.0, 3.2, 1.6, 1.4, 2.8, 0.7, 1.0],
+                percent: [18, 22, 11, 15, 14, 17, 16, 12, 38, 20, 17, 34, 9, 12],
+                description: '泛素结合酶，参与细胞周期调控和蛋白质降解'
+            },
+            'BIRC5': {
+                expression: [1.3, 1.5, 0.8, 1.0, 0.9, 1.2, 1.1, 0.8, 2.9, 1.4, 1.2, 2.5, 0.6, 0.9],
+                percent: [16, 18, 10, 12, 11, 15, 14, 10, 35, 17, 15, 30, 8, 11],
+                description: '凋亡抑制蛋白，在增殖细胞中高表达'
+            },
+            'COL2A1': {
+                expression: [2.1, 3.5, 0.7, 1.2, 0.8, 1.8, 4.2, 1.0, 1.3, 1.1, 2.8, 1.5, 0.5, 0.9],
+                percent: [26, 42, 9, 15, 10, 22, 50, 12, 16, 14, 34, 18, 6, 11],
+                description: 'II型胶原蛋白，软骨细胞主要细胞外基质成分'
+            },
+            'FN1': {
+                expression: [2.5, 1.8, 1.1, 1.4, 1.0, 2.2, 1.9, 1.3, 1.6, 1.5, 3.1, 1.7, 0.7, 1.2],
+                percent: [30, 22, 14, 17, 12, 27, 23, 16, 20, 18, 38, 21, 9, 15],
+                description: '纤维连接蛋白，参与细胞粘附和迁移'
+            }
+        };
+        
+        // 可用的基因列表
+        const availableGenes = [
+            "激活功能", "ADIPOQ", "ADIPOQa", "ALDOC", "BRICS", "C1OTNF9", "CABB", 
+            "CHAFTA", "COL2A1", "CSF1R", "CXCR4", "CYGB", "DUT", "EHD3", "FN1", 
+            "glob1", "IGF8PS", "IL6ST", "KRT8", "LAMP1", "MMRN1", "MVH11", "PLD3", 
+            "PRC1", "RPA3", "SLC25A1", "TGM1", "TNC", "UBE2C", "VLRA", "VLRC"
+        ];
+        
+        // UMAP模拟数据
+        const umapData = {
+            'Stromal cell': {x: -5, y: 8, count: 150},
+            'Nucleus pulposus cell': {x: -8, y: 5, count: 120},
+            'VLRB cell': {x: -10, y: -2, count: 80},
+            'Adipocyte': {x: -2, y: 10, count: 100},
+            'VLRC cell': {x: -12, y: -5, count: 90},
+            'Endothelial cell': {x: 5, y: 8, count: 130},
+            'Chondrocytes': {x: 8, y: 5, count: 110},
+            'Astrocyte': {x: 10, y: -2, count: 95},
+            'Cycling cell': {x: 2, y: 10, count: 85},
+            'Myeloid cell': {x: 12, y: -5, count: 105},
+            'Fibroblasts': {x: -5, y: -8, count: 140},
+            'Proliferating cell': {x: -8, y: -10, count: 75},
+            'Red blood cells': {x: 5, y: -8, count: 125},
+            'Granulocyte': {x: 8, y: -10, count: 115}
+        };
+        
+        // 颜色方案
+        const cellColors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57',
+            '#FF9FF3', '#54A0FF', '#5F27CD', '#00D2D3', '#FF9F43',
+            '#10AC84', '#EE5A24', '#0ABDE3', '#A3CB38'
+        ];
+        
+        // 初始化图表
+        let umapChart, featureChart;
+        
+        // 图片放大功能
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("modalImage");
+        const modalTitle = document.getElementById("modalTitle");
+        const closeBtn = document.getElementsByClassName("close")[0];
+        
+        // 点击图片打开模态框
+        function setupImageZoom() {
+            // 为静态图片添加点击事件
+            document.querySelectorAll('.image-wrapper').forEach(wrapper => {
+                wrapper.addEventListener('click', function() {
+                    const imgSrc = this.getAttribute('data-image');
+                    const imgTitle = this.getAttribute('data-title');
+                    modalImg.src = imgSrc;
+                    modalTitle.textContent = imgTitle;
+                    modal.style.display = "block";
+                });
+            });
+            
+            // 为基因图片容器添加事件委托（处理动态生成的图片）
+            document.getElementById('gene-image-container').addEventListener('click', function(e) {
+                if (e.target.tagName === 'IMG') {
+                    modalImg.src = e.target.src;
+                    modalTitle.textContent = e.target.alt;
+                    modal.style.display = "block";
+                }
+            });
+        }
+        
+        // 点击关闭按钮关闭模态框
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+        
+        // 点击模态框背景关闭
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+        
+        // 按ESC键关闭模态框
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                modal.style.display = "none";
+            }
+        });
+        
+        function initCharts() {
+            const geneSelect = document.getElementById('gene');
+            const selectedGene = geneSelect.value;
+            updateCharts(selectedGene);
+        }
+        
+        function updateCharts(gene) {
+            // 更新基因信息
+            document.getElementById('geneName').textContent = gene;
+            document.getElementById('functionDesc').textContent = genes[gene].description;
+            
+            // 计算平均表达和表达百分比
+            const avgExpr = (genes[gene].expression.reduce((a, b) => a + b, 0) / genes[gene].expression.length).toFixed(2);
+            const maxPercent = Math.max(...genes[gene].percent);
+            document.getElementById('avgExpression').textContent = avgExpr;
+            document.getElementById('expressionPercent').textContent = `${maxPercent}%`;
+            
+            // 找出表达最高的三种细胞类型
+            const sortedIndices = genes[gene].expression
+                .map((val, idx) => ({val, idx}))
+                .sort((a, b) => b.val - a.val)
+                .slice(0, 3)
+                .map(item => cellTypes[item.idx]);
+            document.getElementById('cellTypes').textContent = sortedIndices.join(', ');
+            
+            // 更新UMAP图表
+            updateUmapChart(gene);
+            
+            // 更新特征图表
+            updateFeatureChart(gene);
+            
+            // 更新基因图片
+            updateGeneImage(gene);
+        }
+        
+        function updateUmapChart(gene) {
+            const ctx = document.getElementById('umapChart').getContext('2d');
+            
+            if (umapChart) {
+                umapChart.destroy();
+            }
+            
+            const datasets = [];
+            
+            // 添加细胞类型点
+            Object.keys(umapData).forEach((cellType, index) => {
+                const cellIndex = cellTypes.indexOf(cellType);
+                const expressionLevel = genes[gene].expression[cellIndex];
+                
+                datasets.push({
+                    label: cellType,
+                    data: [{
+                        x: umapData[cellType].x,
+                        y: umapData[cellType].y
+                    }],
+                    backgroundColor: cellColors[index],
+                    borderColor: '#fff',
+                    borderWidth: 1,
+                    pointRadius: 8 + (expressionLevel * 2),
+                    pointHoverRadius: 10 + (expressionLevel * 2)
+                });
+            });
+            
+            umapChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `UMAP - ${gene} 表达`,
+                            color: '#8ab6d6',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#fff',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const cellType = context.dataset.label;
+                                    const cellIndex = cellTypes.indexOf(cellType);
+                                    const expr = genes[gene].expression[cellIndex].toFixed(2);
+                                    const percent = genes[gene].percent[cellIndex];
+                                    return `${cellType}: 表达 ${expr}, ${percent}% 细胞表达`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'UMAP 1',
+                                color: '#8ab6d6'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#fff'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'UMAP 2',
+                                color: '#8ab6d6'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#fff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateFeatureChart(gene) {
+            const ctx = document.getElementById('featureChart').getContext('2d');
+            
+            if (featureChart) {
+                featureChart.destroy();
+            }
+            
+            // 创建模拟特征图数据
+            const data = [];
+            for (let i = 0; i < 200; i++) {
+                data.push({
+                    x: Math.random() * 20 - 10,
+                    y: Math.random() * 20 - 10,
+                    v: Math.random() * 5
+                });
+            }
+            
+            featureChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: gene,
+                        data: data,
+                        backgroundColor: function(context) {
+                            const value = context.raw.v;
+                            if (value > 4) return '#FF6B6B';
+                            if (value > 3) return '#FF9F43';
+                            if (value > 2) return '#FECA57';
+                            if (value > 1) return '#A3CB38';
+                            return 'rgba(138, 182, 214, 0.3)';
+                        },
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `特征图 - ${gene}`,
+                            color: '#8ab6d6',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `表达水平: ${context.raw.v.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'UMAP 1',
+                                color: '#8ab6d6'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#fff'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'UMAP 2',
+                                color: '#8ab6d6'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#fff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateGeneImage(gene) {
+            const container = document.getElementById('gene-image-container');
+            
+            // 清除之前的内容
+            container.innerHTML = '';
+            
+            // 创建图片元素
+            const img = document.createElement('img');
+            img.src = `violin_plots/${gene}.png`;
+            img.alt = `${gene} 小提琴图`;
+            img.onload = function() {
+                // 图片加载成功
+                container.appendChild(img);
+            };
+            img.onerror = function() {
+                // 图片加载失败
+                container.innerHTML = `
+                    <div class="no-image">
+                        <p>未找到 "${gene}" 的图片</p>
+                        <p>请检查基因名称是否正确</p>
+                        <p>支持的基因: ${availableGenes.slice(0, 10).join(', ')}...</p>
+                    </div>
+                `;
+            };
+        }
+        
+        // 搜索基因图片
+        function searchGeneImage() {
+            const searchInput = document.getElementById('gene-search');
+            const geneName = searchInput.value.trim();
+            
+            if (geneName) {
+                // 更新下拉选择框
+                const geneSelect = document.getElementById('gene');
+                geneSelect.value = geneName;
+                
+                // 更新所有图表
+                updateCharts(geneName);
+            }
+        }
+        
+        // 事件监听
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const geneSelect = document.getElementById('gene');
+            const selectedGene = geneSelect.value;
+            updateCharts(selectedGene);
+        });
+        
+        document.getElementById('gene').addEventListener('change', function() {
+            const selectedGene = this.value;
+            updateCharts(selectedGene);
+        });
+        
+        // 搜索框回车事件
+        document.getElementById('gene-search').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchGeneImage();
+            }
+        });
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            setupImageZoom();
+        });
+    </script>
+</body>
+</html>

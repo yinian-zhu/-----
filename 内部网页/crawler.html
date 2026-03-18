@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网站内容爬虫 - 七鳃鳗数据平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 预加载SQL.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #e63946;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-top: 100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            height: fit-content;
+        }
+
+        .card-full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #38b000);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #ff9e00);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #e63946);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-connected {
+            background: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+
+        .status-disconnected {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(230, 57, 70, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--success), #38b000);
+            transition: width 0.3s ease;
+        }
+
+        .results-container {
+            margin-top: 15px;
+        }
+
+        .result-item {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .result-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .result-url {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+
+        .result-content {
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .result-content.expanded {
+            max-height: none;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* 数据库表格样式 */
+        .db-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .db-table th,
+        .db-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .db-table th {
+            background: rgba(67, 97, 238, 0.05);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .db-table tr:hover {
+            background: rgba(67, 97, 238, 0.02);
+        }
+
+        .db-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .content-preview {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-full {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding-top: 120px;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .db-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-home"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-robot"></i>AI问答</a>
+                </li>
+                <li class="nav-item">
+                    <a href="crawler.html" class="nav-link"><i class="fas fa-spider"></i>内容爬虫</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-spider"></i> 网站内容爬虫</h1>
+            <p>爬取网站内容并手动保存到数据库，供AI问答系统使用</p>
+        </div>
+
+        <!-- 数据库状态 -->
+        <div class="status-indicator" id="dbStatus">
+            <i class="fas fa-database"></i>
+            <span>正在连接数据库...</span>
+        </div>
+
+        <!-- 左侧：爬虫控制 -->
+        <div class="card">
+            <h2><i class="fas fa-cogs"></i> 爬虫设置</h2>
+            <div class="form-group">
+                <label for="targetUrl">目标网址</label>
+                <input type="url" id="targetUrl" class="form-control" placeholder="https://example.com" value="https://baike.baidu.com/item/七鳃鳗">
+            </div>
+            
+            <div class="form-group">
+                <label for="maxPages">最大爬取页面数</label>
+                <input type="number" id="maxPages" class="form-control" value="5" min="1" max="50">
+            </div>
+
+            <div class="form-group">
+                <label for="crawlDepth">爬取深度</label>
+                <select id="crawlDepth" class="form-control">
+                    <option value="1">1 - 仅当前页面</option>
+                    <option value="2">2 - 当前页面及链接页面</option>
+                    <option value="3" selected>3 - 深度爬取</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button id="startCrawl" class="btn btn-success">
+                    <i class="fas fa-play"></i> 开始爬取
+                </button>
+                <button id="stopCrawl" class="btn btn-warning" disabled>
+                    <i class="fas fa-stop"></i> 停止爬取
+                </button>
+                <button id="clearResults" class="btn">
+                    <i class="fas fa-trash"></i> 清空结果
+                </button>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div id="progressText" style="text-align: center; font-size: 14px; color: var(--gray);">就绪</div>
+        </div>
+
+        <!-- 右侧：统计信息 -->
+        <div class="card">
+            <h2><i class="fas fa-chart-bar"></i> 统计信息</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPages">0</div>
+                    <div class="stat-label">总页面数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="successfulCrawls">0</div>
+                    <div class="stat-label">成功爬取</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="failedCrawls">0</div>
+                    <div class="stat-label">失败次数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="dbRecords">0</div>
+                    <div class="stat-label">数据库记录</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <button id="refreshDb" class="btn">
+                    <i class="fas fa-sync-alt"></i> 刷新数据库
+                </button>
+                <button id="clearDatabase" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> 清空数据库
+                </button>
+            </div>
+        </div>
+
+        <!-- 爬取结果 -->
+        <div class="card card-full">
+            <h2><i class="fas fa-list"></i> 爬取结果</h2>
+            <div id="resultsList">
+                <div class="empty-state">
+                    <i class="fas fa-inbox empty-icon"></i>
+                    <p>暂无爬取结果</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据库内容 -->
+        <div class="card card-full">
+            <h2><i class="fas fa-database"></i> 数据库内容</h2>
+            <div id="databaseContent">
+                <div class="empty-state">
+                    <i class="fas fa-database empty-icon"></i>
+                    <p>数据库中没有内容</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 内容查看模态框 -->
+    <div class="modal" id="contentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">内容预览</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div id="modalContent" class="content-preview">
+                <!-- 内容将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 应用状态
+        const state = {
+            isCrawling: false,
+            currentDatabase: null,
+            crawledData: [],
+            dbRecords: [],
+            stats: {
+                totalPages: 0,
+                successfulCrawls: 0,
+                failedCrawls: 0,
+                dbRecords: 0
+            }
+        };
+
+        // DOM元素
+        const dbStatus = document.getElementById('dbStatus');
+        const startCrawlBtn = document.getElementById('startCrawl');
+        const stopCrawlBtn = document.getElementById('stopCrawl');
+        const clearResultsBtn = document.getElementById('clearResults');
+        const refreshDbBtn = document.getElementById('refreshDb');
+        const clearDatabaseBtn = document.getElementById('clearDatabase');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const resultsList = document.getElementById('resultsList');
+        const databaseContent = document.getElementById('databaseContent');
+        const contentModal = document.getElementById('contentModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModal');
+        
+        const statsElements = {
+            totalPages: document.getElementById('totalPages'),
+            successfulCrawls: document.getElementById('successfulCrawls'),
+            failedCrawls: document.getElementById('failedCrawls'),
+            dbRecords: document.getElementById('dbRecords')
+        };
+
+        // 等待SQL.js加载完成
+        let SQL = null;
+
+        // 初始化应用
+        async function initApp() {
+            try {
+                // 等待SQL.js完全加载
+                if (typeof initSqlJs !== 'undefined') {
+                    SQL = await initSqlJs({
+                        locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
+                    });
+                    console.log('SQL.js loaded successfully');
+                    await loadDatabase();
+                } else {
+                    throw new Error('SQL.js not loaded properly');
+                }
+            } catch (error) {
+                console.error('Failed to load SQL.js:', error);
+                dbStatus.className = 'status-indicator status-disconnected';
+                dbStatus.innerHTML = `<i class="fas fa-database"></i><span>SQL.js加载失败: ${error.message}</span>`;
+                return;
+            }
+            
+            setupEventListeners();
+            updateStats();
+            loadDatabaseContent();
+        }
+
+        // 加载数据库
+        async function loadDatabase() {
+            try {
+                // 尝试从多个路径加载数据库
+                const possiblePaths = [
+                    'scraped_content.db',
+                    '../scraped_content.db',
+                    '../../scraped_content.db',
+                    './scraped_content.db'
+                ];
+
+                let dbLoaded = false;
+                let response = null;
+                let successfulPath = '';
+
+                for (const path of possiblePaths) {
+                    try {
+                        console.log(`Trying to load database from: ${path}`);
+                        response = await fetch(path);
+                        if (response.ok) {
+                            successfulPath = path;
+                            dbLoaded = true;
+                            break;
+                        }
+                    } catch (e) {
+                        console.log(`Path ${path} not available:`, e.message);
+                        continue;
+                    }
+                }
+
+                if (!dbLoaded) {
+                    // 如果找不到现有数据库，创建一个新的空数据库
+                    console.log('No existing database found, creating a new one');
+                    state.currentDatabase = new SQL.Database();
+                    createCrawlerTable();
+                    dbStatus.className = 'status-indicator status-connected';
+                    dbStatus.innerHTML = `<i class="fas fa-database"></i><span>已创建新数据库</span>`;
+                    return;
+                }
+
+                const arrayBuffer = await response.arrayBuffer();
+                state.currentDatabase = new SQL.Database(new Uint8Array(arrayBuffer));
+                createCrawlerTable();
+                dbStatus.className = 'status-indicator status-connected';
+                dbStatus.innerHTML = `<i class="fas fa-database"></i><span>数据库已连接: ${successfulPath}</span>`;
+                updateStats();
+                loadDatabaseContent();
+                
+            } catch (error) {
+                console.error('数据库加载失败:', error);
+                dbStatus.className = 'status-indicator status-disconnected';
+                dbStatus.innerHTML = `<i class="fas fa-database"></i><span>数据库连接失败: ${error.message}</span>`;
+                
+                // 即使数据库加载失败，也创建新的数据库
+                try {
+                    state.currentDatabase = new SQL.Database();
+                    createCrawlerTable();
+                    dbStatus.className = 'status-indicator status-connected';
+                    dbStatus.innerHTML = `<i class="fas fa-database"></i><span>已创建新数据库（原数据库加载失败）</span>`;
+                } catch (createError) {
+                    console.error('创建新数据库失败:', createError);
+                }
+            }
+        }
+
+        // 创建爬虫数据表
+        function createCrawlerTable() {
+            if (!state.currentDatabase) return;
+
+            const createTableQuery = `
+                CREATE TABLE IF NOT EXISTS crawled_data (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    url TEXT NOT NULL UNIQUE,
+                    title TEXT,
+                    content TEXT,
+                    content_length INTEGER,
+                    crawled_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            `;
+            
+            try {
+                state.currentDatabase.run(createTableQuery);
+                console.log('爬虫数据表创建成功');
+            } catch (error) {
+                console.error('创建表失败:', error);
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            startCrawlBtn.addEventListener('click', startCrawling);
+            stopCrawlBtn.addEventListener('click', stopCrawling);
+            clearResultsBtn.addEventListener('click', clearResults);
+            refreshDbBtn.addEventListener('click', loadDatabaseContent);
+            clearDatabaseBtn.addEventListener('click', clearDatabase);
+            closeModalBtn.addEventListener('click', () => {
+                contentModal.style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            contentModal.addEventListener('click', (e) => {
+                if (e.target === contentModal) {
+                    contentModal.style.display = 'none';
+                }
+            });
+        }
+
+        // 开始爬取
+        async function startCrawling() {
+            if (state.isCrawling) return;
+
+            const targetUrl = document.getElementById('targetUrl').value;
+            const maxPages = parseInt(document.getElementById('maxPages').value);
+            const crawlDepth = parseInt(document.getElementById('crawlDepth').value);
+
+            if (!targetUrl) {
+                alert('请输入目标网址');
+                return;
+            }
+
+            state.isCrawling = true;
+            startCrawlBtn.disabled = true;
+            stopCrawlBtn.disabled = false;
+            updateProgress(0, '开始爬取...');
+
+            try {
+                // 模拟爬取过程
+                for (let i = 0; i < maxPages && state.isCrawling; i++) {
+                    const progress = ((i + 1) / maxPages) * 100;
+                    updateProgress(progress, `正在爬取页面 ${i + 1}/${maxPages}`);
+
+                    // 模拟爬取单个页面
+                    const result = await simulateCrawl(targetUrl, i);
+                    
+                    if (result.success) {
+                        state.stats.successfulCrawls++;
+                        state.crawledData.push(result.data);
+                        addResultToList(result.data);
+                    } else {
+                        state.stats.failedCrawls++;
+                    }
+
+                    state.stats.totalPages++;
+                    updateStats();
+
+                    // 模拟网络延迟
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                if (state.isCrawling) {
+                    updateProgress(100, '爬取完成');
+                }
+            } catch (error) {
+                console.error('爬取过程中出错:', error);
+                updateProgress(0, `错误: ${error.message}`);
+            } finally {
+                stopCrawling();
+            }
+        }
+
+        // 停止爬取
+        function stopCrawling() {
+            state.isCrawling = false;
+            startCrawlBtn.disabled = false;
+            stopCrawlBtn.disabled = true;
+            updateProgress(0, '已停止');
+        }
+
+        // 模拟爬取
+        async function simulateCrawl(baseUrl, pageIndex) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const simulatedData = {
+                        url: `${baseUrl}?page=${pageIndex + 1}`,
+                        title: `七鳃鳗相关页面 ${pageIndex + 1}`,
+                        content: `这是关于七鳃鳗的模拟内容页面 ${pageIndex + 1}。七鳃鳗（Lamprey）是一种古老的水生脊椎动物，属于无颌类脊椎动物。它们具有独特的生物学特征和进化地位...`,
+                        content_length: 500 + Math.floor(Math.random() * 1000)
+                    };
+
+                    resolve({
+                        success: true,
+                        data: simulatedData
+                    });
+                }, 300);
+            });
+        }
+
+        // 保存到数据库
+        function saveToDatabase(data) {
+            if (!state.currentDatabase) {
+                alert('数据库未连接，无法保存');
+                return false;
+            }
+
+            try {
+                // 检查是否已存在相同URL的记录
+                const checkQuery = 'SELECT id FROM crawled_data WHERE url = ?';
+                const checkStmt = state.currentDatabase.prepare(checkQuery);
+                checkStmt.bind([data.url]);
+                let exists = false;
+                
+                while (checkStmt.step()) {
+                    exists = true;
+                    break;
+                }
+                checkStmt.free();
+                
+                if (exists) {
+                    alert('该URL已存在于数据库中');
+                    return false;
+                }
+
+                const insertQuery = `
+                    INSERT INTO crawled_data (url, title, content, content_length) 
+                    VALUES (?, ?, ?, ?)
+                `;
+                
+                const insertStmt = state.currentDatabase.prepare(insertQuery);
+                insertStmt.run([data.url, data.title, data.content, data.content_length]);
+                insertStmt.free();
+                
+                state.stats.dbRecords++;
+                updateStats();
+                loadDatabaseContent();
+                return true;
+            } catch (error) {
+                console.error('保存到数据库失败:', error);
+                alert('保存失败: ' + error.message);
+                return false;
+            }
+        }
+
+        // 从数据库删除记录
+        function deleteFromDatabase(id) {
+            if (!state.currentDatabase) {
+                alert('数据库未连接，无法删除');
+                return false;
+            }
+
+            if (!confirm('确定要删除这条记录吗？')) {
+                return false;
+            }
+
+            try {
+                const deleteQuery = 'DELETE FROM crawled_data WHERE id = ?';
+                const deleteStmt = state.currentDatabase.prepare(deleteQuery);
+                deleteStmt.run([id]);
+                deleteStmt.free();
+                
+                state.stats.dbRecords = Math.max(0, state.stats.dbRecords - 1);
+                updateStats();
+                loadDatabaseContent();
+                return true;
+            } catch (error) {
+                console.error('从数据库删除失败:', error);
+                alert('删除失败: ' + error.message);
+                return false;
+            }
+        }
+
+        // 清空数据库
+        function clearDatabase() {
+            if (!state.currentDatabase) {
+                alert('数据库未连接');
+                return;
+            }
+
+            if (!confirm('确定要清空数据库中的所有记录吗？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const deleteQuery = 'DELETE FROM crawled_data';
+                state.currentDatabase.run(deleteQuery);
+                state.stats.dbRecords = 0;
+                updateStats();
+                loadDatabaseContent();
+                alert('数据库已清空');
+            } catch (error) {
+                console.error('清空数据库失败:', error);
+                alert('清空失败: ' + error.message);
+            }
+        }
+
+        // 添加结果到列表
+        function addResultToList(data) {
+            // 移除空状态
+            const emptyState = resultsList.querySelector('.empty-state');
+            if (emptyState) {
+                resultsList.innerHTML = '';
+            }
+
+            const resultItem = document.createElement('div');
+            resultItem.className = 'result-item';
+            resultItem.innerHTML = `
+                <div class="result-title">${data.title}</div>
+                <div class="result-url">${data.url}</div>
+                <div class="result-content">${data.content}</div>
+                <div class="result-actions">
+                    <button class="btn btn-success btn-sm save-btn" data-url="${data.url}">
+                        <i class="fas fa-save"></i> 保存到数据库
+                    </button>
+                    <button class="btn btn-sm expand-btn" onclick="toggleExpand(this)">
+                        <i class="fas fa-expand"></i> 展开
+                    </button>
+                    <button class="btn btn-sm" onclick="viewContent('${data.url}', '${data.title}', \`${data.content.replace(/`/g, '\\`')}\`)">
+                        <i class="fas fa-eye"></i> 查看
+                    </button>
+                </div>
+            `;
+            
+            resultsList.appendChild(resultItem);
+            
+            // 添加保存按钮事件
+            const saveBtn = resultItem.querySelector('.save-btn');
+            saveBtn.addEventListener('click', () => {
+                if (saveToDatabase(data)) {
+                    saveBtn.innerHTML = '<i class="fas fa-check"></i> 已保存';
+                    saveBtn.disabled = true;
+                    saveBtn.classList.remove('btn-success');
+                    saveBtn.classList.add('btn');
+                }
+            });
+        }
+
+        // 加载数据库内容
+        function loadDatabaseContent() {
+            if (!state.currentDatabase) return;
+
+            try {
+                const query = `
+                    SELECT id, url, title, content_length, crawled_at 
+                    FROM crawled_data 
+                    ORDER BY crawled_at DESC
+                `;
+                const result = state.currentDatabase.exec(query);
+                
+                if (result.length === 0 || result[0].values.length === 0) {
+                    databaseContent.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-database empty-icon"></i>
+                            <p>数据库中没有内容</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const columns = result[0].columns;
+                const values = result[0].values;
+                
+                let html = `
+                    <table class="db-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>URL</th>
+                                <th>标题</th>
+                                <th>内容长度</th>
+                                <th>抓取时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                values.forEach(row => {
+                    const id = row[0];
+                    const url = row[1];
+                    const title = row[2] || '无标题';
+                    const contentLength = row[3] || 0;
+                    const crawledAt = row[4];
+                    
+                    html += `
+                        <tr>
+                            <td>${id}</td>
+                            <td title="${url}">${truncateText(url, 50)}</td>
+                            <td title="${title}">${truncateText(title, 30)}</td>
+                            <td>${contentLength} 字符</td>
+                            <td>${crawledAt}</td>
+                            <td>
+                                <div class="db-actions">
+                                    <button class="btn btn-sm" onclick="viewDatabaseContent(${id})">
+                                        <i class="fas fa-eye"></i> 查看
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteDatabaseRecord(${id})">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                        </tbody>
+                    </table>
+                `;
+                
+                databaseContent.innerHTML = html;
+                
+                // 更新数据库记录数
+                state.stats.dbRecords = values.length;
+                updateStats();
+                
+            } catch (error) {
+                console.error('加载数据库内容失败:', error);
+                databaseContent.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle empty-icon"></i>
+                        <p>加载数据库内容失败: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 查看数据库内容
+        function viewDatabaseContent(id) {
+            if (!state.currentDatabase) return;
+
+            try {
+                const query = 'SELECT url, title, content FROM crawled_data WHERE id = ?';
+                const result = state.currentDatabase.exec(query, [id]);
+                
+                if (result.length === 0 || result[0].values.length === 0) {
+                    alert('未找到相关内容');
+                    return;
+                }
+                
+                const row = result[0].values[0];
+                const url = row[0];
+                const title = row[1] || '无标题';
+                const content = row[2] || '无内容';
+                
+                viewContent(url, title, content);
+            } catch (error) {
+                console.error('查看数据库内容失败:', error);
+                alert('查看失败: ' + error.message);
+            }
+        }
+
+        // 删除数据库记录
+        function deleteDatabaseRecord(id) {
+            deleteFromDatabase(id);
+        }
+
+        // 查看内容
+        function viewContent(url, title, content) {
+            modalContent.innerHTML = `
+                <h4>${title}</h4>
+                <p><strong>URL:</strong> ${url}</p>
+                <p><strong>内容:</strong></p>
+                <div style="margin-top: 10px;">${content}</div>
+            `;
+            contentModal.style.display = 'flex';
+        }
+
+        // 清空结果
+        function clearResults() {
+            if (confirm('确定要清空所有爬取结果吗？')) {
+                resultsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox empty-icon"></i>
+                        <p>暂无爬取结果</p>
+                    </div>
+                `;
+                
+                state.crawledData = [];
+                state.stats.totalPages = 0;
+                state.stats.successfulCrawls = 0;
+                state.stats.failedCrawls = 0;
+                updateStats();
+                updateProgress(0, '就绪');
+            }
+        }
+
+        // 更新进度
+        function updateProgress(percent, text) {
+            progressFill.style.width = `${percent}%`;
+            progressText.textContent = text;
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            statsElements.totalPages.textContent = state.stats.totalPages;
+            statsElements.successfulCrawls.textContent = state.stats.successfulCrawls;
+            statsElements.failedCrawls.textContent = state.stats.failedCrawls;
+            statsElements.dbRecords.textContent = state.stats.dbRecords;
+        }
+
+        // 切换内容展开/收起
+        function toggleExpand(button) {
+            const content = button.closest('.result-item').querySelector('.result-content');
+            content.classList.toggle('expanded');
+            button.innerHTML = content.classList.contains('expanded') ? 
+                '<i class="fas fa-compress"></i> 收起' : 
+                '<i class="fas fa-expand"></i> 展开';
+        }
+
+        // 截断文本
+        function truncateText(text, maxLength) {
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength) + '...';
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

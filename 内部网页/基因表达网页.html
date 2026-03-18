@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七鳃鳗基因表达热图 </title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js Matrix plugin for Heatmap -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@3.0.1/dist/chartjs-chart-matrix.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+           padding-top: 40px; /* 顶部内边距 */
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-size: 2.5em;
+            color: #0d6efd;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(13, 110, 253, 0.2);
+        }
+
+        .tagline {
+            color: #495057;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .control-card {
+            background: linear-gradient(135deg, #e7f1ff, #d0ebff);
+            border: 1px solid rgba(13, 110, 253, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-card h3 {
+            color: #0a58ca;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0a58ca;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d0ebff;
+            border-radius: 8px;
+            background: white;
+            color: #0a58ca;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 10px rgba(13, 110, 253, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #0b5ed7, #0a53be);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13, 110, 253, 0.4);
+        }
+
+        .data-card {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .data-card h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 0.85em;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .chart-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            color: #0a58ca;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chart-type-btn {
+            background: rgba(13, 110, 253, 0.1);
+            color: #0a58ca;
+            border: 1px solid #d0ebff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-type-btn.active {
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            color: white;
+            border-color: #0d6efd;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .heatmap-gradient {
+            height: 20px;
+            width: 150px;
+            background: linear-gradient(to right, #f8d7da, #f8bbd0, #f48fb1, #ce93d8, #9fa8da, #90caf9, #81d4fa, #80deea, #a7ffeb, #d4e157);
+            border-radius: 10px;
+        }
+
+        .heatmap-values {
+            display: flex;
+            justify-content: space-between;
+            width: 150px;
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #198754, #157347);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .chart-container {
+                height: 400px;
+            }
+        }
+        /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+
+    </style>
+</head>
+<body>
+
+  
+ <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+
+
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">🐠 七鳃鳗基因表达热图</div>
+            <div class="tagline">高级可视化分析系统</div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="control-card">
+                    <h3>🔍 数据筛选</h3>
+                    
+                    <div class="form-group">
+                        <label for="tissue">组织/器官:</label>
+                        <select id="tissue">
+                            <option value="brain">脑</option>
+                            <option value="heart">心脏</option>
+                            <option value="liver">肝脏</option>
+                            <option value="kidney">肾脏</option>
+                            <option value="gill">鳃</option>
+                            <option value="muscle">肌肉</option>
+                            <option value="gonad">性腺</option>
+                            <option value="intestine">肠道</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gene">基因:</label>
+                        <select id="gene">
+                            <option value="HoxA1">HoxA1</option>
+                            <option value="Sox2">Sox2</option>
+                            <option value="Pax6">Pax6</option>
+                            <option value="MyoD">MyoD</option>
+                            <option value="Cyp1A">Cyp1A</option>
+                            <option value="Vegf">Vegf</option>
+                            <option value="FoxA">FoxA</option>
+                            <option value="Dll">Dll</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button onclick="searchData()">🔍 搜索</button>
+                        <button onclick="resetChart()">🔄 重置</button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h3>📊 数据统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="label">最大值</div>
+                            <div class="value" id="maxValue">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">最小值</div>
+                            <div class="value" id="minValue">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">平均值</div>
+                            <div class="value" id="avgValue">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="label">样本数</div>
+                            <div class="value" id="sampleCount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <h3>💾 数据导出</h3>
+                    <div class="btn-group">
+                        <button onclick="exportData()">CSV</button>
+                        <button onclick="downloadChart()">PNG</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">七鳃鳗基因表达热图可视化</h2>
+                    <div class="chart-controls">
+                        <button class="chart-type-btn active" onclick="changeChartType('bar')" data-type="bar">📊 柱状图</button>
+                        <button class="chart-type-btn" onclick="changeChartType('line')" data-type="line">📈 折线图</button>
+                        <button class="chart-type-btn" onclick="changeChartType('heatmap')" data-type="heatmap">🌡️ 热图</button>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="heatmap"></canvas>
+                </div>
+
+                <div class="heatmap-legend">
+                    <div class="heatmap-gradient"></div>
+                    <div class="heatmap-values">
+                        <span>低</span>
+                        <span>高</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 七鳃鳗基因表达数据
+        const data = {
+            brain: {
+                HoxA1: [12.5, 15.2, 18.7],
+                Sox2: [45.8, 52.1, 48.9],
+                Pax6: [23.4, 26.7, 24.1],
+                MyoD: [8.9, 10.3, 9.7],
+                Cyp1A: [3.2, 4.1, 3.8],
+                Vegf: [31.5, 34.2, 32.8],
+                FoxA: [19.7, 22.4, 20.9],
+                Dll: [7.6, 8.9, 8.2]
+            },
+            heart: {
+                HoxA1: [5.1, 6.3, 5.8],
+                Sox2: [2.4, 3.1, 2.8],
+                Pax6: [1.8, 2.2, 1.9],
+                MyoD: [68.5, 72.3, 69.8],
+                Cyp1A: [15.7, 18.2, 16.9],
+                Vegf: [58.9, 62.1, 60.4],
+                FoxA: [12.3, 14.7, 13.5],
+                Dll: [4.2, 5.1, 4.6]
+            },
+            liver: {
+                HoxA1: [8.7, 9.4, 8.9],
+                Sox2: [15.6, 17.8, 16.3],
+                Pax6: [12.1, 13.9, 12.7],
+                MyoD: [5.4, 6.1, 5.8],
+                Cyp1A: [89.2, 94.7, 91.3],
+                Vegf: [25.8, 28.4, 26.9],
+                FoxA: [78.5, 82.1, 79.6],
+                Dll: [6.8, 7.5, 7.1]
+            },
+            kidney: {
+                HoxA1: [10.2, 11.8, 10.9],
+                Sox2: [28.4, 31.2, 29.7],
+                Pax6: [18.9, 21.4, 19.8],
+                MyoD: [4.7, 5.3, 5.0],
+                Cyp1A: [22.1, 25.6, 23.8],
+                Vegf: [41.7, 45.3, 43.1],
+                FoxA: [35.2, 38.7, 36.4],
+                Dll: [9.1, 10.5, 9.8]
+            },
+            gill: {
+                HoxA1: [25.8, 28.3, 26.9],
+                Sox2: [38.7, 42.1, 39.8],
+                Pax6: [15.4, 17.2, 16.1],
+                MyoD: [12.6, 14.8, 13.5],
+                Cyp1A: [67.5, 71.2, 69.8],
+                Vegf: [33.9, 36.7, 35.2],
+                FoxA: [22.8, 25.4, 24.1],
+                Dll: [18.7, 21.3, 19.9]
+            },
+            muscle: {
+                HoxA1: [3.9, 4.5, 4.2],
+                Sox2: [1.7, 2.1, 1.9],
+                Pax6: [2.3, 2.8, 2.5],
+                MyoD: [85.6, 89.1, 87.3],
+                Cyp1A: [7.8, 8.9, 8.3],
+                Vegf: [18.4, 21.1, 19.7],
+                FoxA: [9.7, 11.2, 10.4],
+                Dll: [15.8, 17.6, 16.3]
+            },
+            gonad: {
+                HoxA1: [18.3, 20.7, 19.4],
+                Sox2: [52.4, 56.8, 54.2],
+                Pax6: [8.9, 10.4, 9.6],
+                MyoD: [6.2, 7.1, 6.7],
+                Cyp1A: [5.4, 6.8, 6.1],
+                Vegf: [29.8, 32.5, 31.1],
+                FoxA: [14.6, 16.9, 15.7],
+                Dll: [22.3, 25.1, 23.7]
+            },
+            intestine: {
+                HoxA1: [14.7, 16.8, 15.5],
+                Sox2: [21.9, 24.3, 22.8],
+                Pax6: [11.2, 12.9, 11.8],
+                MyoD: [7.8, 8.9, 8.3],
+                Cyp1A: [34.6, 38.2, 36.4],
+                Vegf: [37.5, 41.2, 39.6],
+                FoxA: [45.8, 49.1, 47.3],
+                Dll: [13.4, 15.7, 14.5]
+            }
+        };
+
+        // 初始化图表
+        const ctx = document.getElementById('heatmap').getContext('2d');
+        let myChart;
+        let currentChartType = 'bar';
+
+        // 颜色映射函数
+        function getColor(value, min, max) {
+            const ratio = (value - min) / (max - min);
+            const r = Math.floor(255 * (1 - ratio));
+            const g = Math.floor(255 * ratio);
+            const b = 100;
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // 计算统计数据
+        function calculateStats(dataArray) {
+            const max = Math.max(...dataArray);
+            const min = Math.min(...dataArray);
+            const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+            const count = dataArray.length;
+            return { max, min, avg, count };
+        }
+
+        // 更新统计信息
+        function updateStats(dataArray) {
+            const stats = calculateStats(dataArray);
+            document.getElementById('maxValue').textContent = stats.max.toFixed(2);
+            document.getElementById('minValue').textContent = stats.min.toFixed(2);
+            document.getElementById('avgValue').textContent = stats.avg.toFixed(2);
+            document.getElementById('sampleCount').textContent = stats.count;
+        }
+
+        // 搜索函数，获取用户输入并更新图表
+        function searchData() {
+            const selectedTissue = document.getElementById('tissue').value;
+            const selectedGene = document.getElementById('gene').value;
+            const selectedData = data[selectedTissue][selectedGene];
+
+            if (!selectedData) {
+                alert('没有找到相关数据');
+                return;
+            }
+
+            updateStats(selectedData);
+            updateChart(selectedData, selectedTissue, selectedGene);
+            
+            // 显示通知
+            showNotification('数据已更新');
+        }
+
+        // 更新图表
+        function updateChart(dataArray, tissue, gene) {
+            const labels = ['样本1', '样本2', '样本3'];
+            const stats = calculateStats(dataArray);
+            const min = stats.min;
+            const max = stats.max;
+
+            if (currentChartType === 'heatmap') {
+                // 热图数据
+                const heatmapData = {
+                    datasets: [{
+                        data: labels.map((label, index) => ({
+                            x: label,
+                            y: gene,
+                            v: dataArray[index]
+                        })),
+                        backgroundColor: dataArray.map(value => getColor(value, min, max)),
+                        borderColor: 'rgba(0, 0, 0, 0.1)',
+                        borderWidth: 1
+                    }]
+                };
+
+                if (myChart) myChart.destroy();
+                myChart = new Chart(ctx, {
+                    type: 'matrix',
+                    data: heatmapData,
+                    options: {
+                        scales: {
+                            x: {
+                                type: 'category',
+                                labels: labels
+                            },
+                            y: {
+                                type: 'category',
+                                labels: [gene]
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            } else {
+                // 柱状图/折线图数据
+                const chartData = {
+                    labels: labels,
+                    datasets: [{
+                        label: `${tissue} - ${gene} 表达量`,
+                        data: dataArray,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 206, 86, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)'
+                        ],
+                        borderWidth: 2,
+                        tension: currentChartType === 'line' ? 0.4 : 0 // 仅折线图使用张力
+                    }]
+                };
+
+                const chartOptions = {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                };
+
+                if (myChart) myChart.destroy();
+                myChart = new Chart(ctx, {
+                    type: currentChartType,
+                    data: chartData,
+                    options: chartOptions
+                });
+            }
+        }
+
+        // 切换图表类型
+        function changeChartType(type) {
+            currentChartType = type;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.chart-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 重新绘制图表
+            searchData();
+        }
+
+        // 重置图表
+        function resetChart() {
+            document.getElementById('tissue').value = 'brain';
+            document.getElementById('gene').value = 'HoxA1';
+            searchData();
+            showNotification('图表已重置');
+        }
+
+        // 导出数据
+        function exportData() {
+            const selectedTissue = document.getElementById('tissue').value;
+            const selectedGene = document.getElementById('gene').value;
+            const selectedData = data[selectedTissue][selectedGene];
+            const labels = ['样本1', '样本2', '样本3'];
+            
+            let csvContent = '样本,表达量\n';
+            labels.forEach((label, index) => {
+                csvContent += `${label},${selectedData[index]}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `lamprey_gene_expression_${selectedTissue}_${selectedGene}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('数据已导出');
+        }
+
+        // 下载图表
+        function downloadChart() {
+            if (myChart) {
+                const link = document.createElement('a');
+                link.download = 'lamprey_gene_expression_chart.png';
+                link.href = myChart.toBase64Image();
+                link.click();
+                showNotification('图表已下载');
+            }
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+
+        // 初始化
+        window.onload = function() {
+            searchData();
+        };
+    </script>
+</body>
+</html>

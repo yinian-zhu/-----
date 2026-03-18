@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海洋生物细胞标记系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, 
+                #1e3c72 0%, 
+                #2a5298 15%, 
+                #2c3e50 30%, 
+                #3498db 45%, 
+                #2980b9 60%, 
+                #8e44ad 75%, 
+                #9b59b6 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 波浪背景 */
+        .wave-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 60px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25' fill='%23fff'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z' opacity='.5' fill='%23fff'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z' fill='%23fff'/%3E%3C/svg%3E");
+            animation: wave 15s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -7.5s;
+            opacity: 0.1;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-25%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: fixed;
+            z-index: -2;
+        }
+
+        .fish {
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa500, #ff6b6b);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: swim 20s linear infinite;
+        }
+
+        .fish::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: -15px;
+            width: 20px;
+            height: 15px;
+            background: #ff6b6b;
+            border-radius: 50% 0 50% 50%;
+        }
+
+        .fish::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        @keyframes swim {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100vw, 20vh) rotate(90deg); }
+            50% { transform: translate(0, 40vh) rotate(180deg); }
+            75% { transform: translate(100vw, 60vh) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        .coral {
+            position: absolute;
+            width: 30px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff69b4, #ff1493, #ff69b4);
+            border-radius: 50% 50% 20% 20%;
+            animation: sway 4s ease-in-out infinite;
+        }
+
+        .coral::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            background: #ff69b4;
+            border-radius: 50%;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .bubble {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: bubble 6s ease-in-out infinite;
+        }
+
+        @keyframes bubble {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+
+        .container1 {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: slideInLeft 1s ease-out;
+        }
+
+        .controls h2 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .controls h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1);
+            border-radius: 2px;
+        }
+
+        .controls label {
+            display: block;
+            color: white;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .controls select {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .controls select:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .controls select:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+        }
+
+        .chart {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .image-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 1s ease-out;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 700px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .legend {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: slideInUp 1s ease-out;
+        }
+
+        .legend h2 {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .legend h2::before {
+            content: '🔬';
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .legend h2::after {
+            content: '🧬';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        #legendList {
+            list-style: none;
+        }
+
+        #legendList li {
+            background: rgba(255, 255, 255, 0.15);
+            margin-bottom: 0.8rem;
+            padding: 12px 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            border-left: 4px solid #4ecdc4;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #legendList li:hover {
+            transform: translateX(10px);
+            background: rgba(78, 205, 196, 0.3);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        #legendList li::before {
+            content: '🌊 ';
+            margin-right: 8px;
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .info-section h3 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            text-align: center;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-content {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .info-content p {
+            margin-bottom: 1rem;
+        }
+
+        .info-content ul {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .chart {
+                grid-template-columns: 1fr;
+            }
+
+            .image-container img {
+                height: 250px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .controls, .legend, .image-container {
+                padding: 1.5rem;
+            }
+        }
+
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+
+
+
+
+
+
+
+         /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+    </style>
+</head>
+<body>
+    <!-- 波浪背景 -->
+    <div class="wave-bg">
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- 装饰元素 -->
+    <div class="decoration">
+        <!-- 鱼群 -->
+        <div class="fish" style="top: 10%; left: 5%; animation-delay: 0s;"></div>
+        <div class="fish" style="top: 30%; left: 15%; animation-delay: -5s;"></div>
+        <div class="fish" style="top: 50%; left: 85%; animation-delay: -10s;"></div>
+        <div class="fish" style="top: 70%; left: 90%; animation-delay: -15s;"></div>
+
+        <!-- 珊瑚 -->
+        <div class="coral" style="bottom: 0; left: 10%; animation-delay: 0s;"></div>
+        <div class="coral" style="bottom: 0; left: 30%; animation-delay: -2s;"></div>
+        <div class="coral" style="bottom: 0; left: 70%; animation-delay: -4s;"></div>
+        <div class="coral" style="bottom: 0; left: 90%; animation-delay: -6s;"></div>
+
+        <!-- 气泡 -->
+        <div class="bubble" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="bubble" style="left: 40%; animation-delay: -1s;"></div>
+        <div class="bubble" style="left: 60%; animation-delay: -2s;"></div>
+        <div class="bubble" style="left: 80%; animation-delay: -3s;"></div>
+        <div class="bubble" style="left: 10%; animation-delay: -4s;"></div>
+        <div class="bubble" style="left: 90%; animation-delay: -5s;"></div>
+    </div>
+
+
+
+
+
+  <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="container1">
+        <div class="header">
+            <h1>🌊 海洋生物细胞标记分析系统 🧬</h1>
+            <p>探索海洋生物细胞的奥秘，深入了解细胞标记技术在发育生物学中的应用</p>
+        </div>
+
+        <div class="controls">
+            <h2>🔬 实验参数设置</h2>
+            <label for="species">🐟 物种选择:</label>
+            <select id="species">
+                <option value="lamprey">七鳃鳗 (Lamprey) 🐠</option>
+            </select>
+
+            <label for="stage">📅 发育阶段:</label>
+            <select id="stage">
+                <option value="adult">成年期 (Adult) 🦐</option>
+                <option value="larva">幼年期 (Larva) 🐣</option>
+            </select>
+        </div>
+
+        <div class="chart">
+            <div class="image-container">
+                <img src="../img/生成海洋生物图像.png" alt="七鳃鳗细胞标记图像">
+            </div>
+            <div class="legend">
+                <h2>📋 细胞标记列表</h2>
+                <ul id="legendList">
+                    <!-- 列表将通过JavaScript动态加载 -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>🔬 细胞标记技术详解</h3>
+            <div class="info-content">
+                <p><strong>细胞标记技术</strong>是生物学研究中的重要工具，用于识别、追踪和分析特定细胞类型或组织结构。在海洋生物研究中，这项技术帮助科学家们理解生物的发育过程、细胞分化以及组织功能。</p>
+                
+                <p><strong>主要标记方法包括：</strong></p>
+                <ul>
+                    <li><strong>荧光标记</strong> - 使用荧光蛋白或染料标记特定细胞结构</li>
+                    <li><strong>免疫组化</strong> - 利用抗体识别特定蛋白质标记物</li>
+                    <li><strong>原位杂交</strong> - 检测特定基因的表达位置</li>
+                    <li><strong>细胞追踪</strong> - 追踪细胞迁移和分化路径</li>
+                </ul>
+
+                <p><strong>研究意义：</strong>通过对不同发育阶段的细胞标记分析，我们可以：</p>
+                <ul>
+                    <li>了解生物的进化历程</li>
+                    <li>揭示细胞分化机制</li>
+                    <li>研究环境对发育的影响</li>
+                    <li>为医学研究提供模型基础</li>
+                </ul>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number">128</div>
+                        <div class="stat-label">已标记细胞类型</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">47</div>
+                        <div class="stat-label">组织结构</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">96%</div>
+                        <div class="stat-label">标记准确率</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">24h</div>
+                        <div class="stat-label">数据更新周期</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 等待文档加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            const stageSelect = document.getElementById('stage');
+            const legendList = document.getElementById('legendList');
+
+            const data = {
+                adult: {
+                    tissues: [
+                        '鳃组织 (Gill Tissue) 🌊', 
+                        '肌肉组织 (Muscle Tissue) 💪', 
+                        '神经系统 (Nervous System) 🧠', 
+                        '消化系统 (Digestive System) 🦴', 
+                        '生殖系统 (Reproductive System) 🌸',
+                        '循环系统 (Circulatory System) ❤️',
+                        '感觉器官 (Sensory Organs) 👁️',
+                        '内分泌腺 (Endocrine Glands) 🧬'
+                    ],
+                    cellTypes: [
+                        '神经元细胞 (Neurons) 🔬', 
+                        '肌肉细胞 (Myocytes) 🏋️', 
+                        '上皮细胞 (Epithelial) 🧬', 
+                        '血细胞 (Blood Cells) 🩸', 
+                        '生殖细胞 (Germ Cells) 🌟',
+                        '胶质细胞 (Glial Cells) 🧠',
+                        '纤毛细胞 (Ciliated Cells) 🌊',
+                        '分泌细胞 (Secretory Cells) 💧'
+                    ]
+                },
+                larva: {
+                    tissues: [
+                        '幼年鳃组织 (Larval Gill) 🌊', 
+                        '发育中肌肉 (Developing Muscle) 🦴', 
+                        '原始神经 (Primitive Nerve) 🧠', 
+                        '初期消化 (Early Digestive) 🦴', 
+                        '生殖前体 (Gonad Precursor) 🌸',
+                        '幼年循环 (Larval Circulation) ❤️',
+                        '感觉原基 (Sensory Primordia) 👁️',
+                        '内分泌前体 (Endocrine Precursor) 🧬'
+                    ],
+                    cellTypes: [
+                        '幼年神经元 (Larval Neurons) 🔬', 
+                        '未分化细胞 (Undifferentiated) 🧬', 
+                        '原始上皮 (Primitive Epithelium) 🧪', 
+                        '幼年血细胞 (Larval Blood) 🩸', 
+                        '干细胞 (Stem Cells) ⭐',
+                        '前体细胞 (Progenitor Cells) 🧬',
+                        '迁移细胞 (Migrating Cells) 🚶',
+                        '分裂细胞 (Dividing Cells) 🧬'
+                    ]
+                }
+            };
+
+            // 初始化显示
+            updateLegend(data.adult.tissues, data.adult.cellTypes);
+
+            stageSelect.addEventListener('change', function() {
+                const stage = stageSelect.value;
+                const tissues = data[stage].tissues;
+                const cellTypes = data[stage].cellTypes;
+
+                updateLegend(tissues, cellTypes);
+            });
+
+            function updateLegend(tissues, cellTypes) {
+                legendList.innerHTML = '';
+                
+                // 添加组织标题
+                const tissueTitle = document.createElement('li');
+                tissueTitle.innerHTML = '<strong>🧬 组织标记 (Tissue Markers)</strong>';
+                tissueTitle.style.background = 'rgba(255, 107, 107, 0.3)';
+                tissueTitle.style.borderLeft = '4px solid #ff6b6b';
+                legendList.appendChild(tissueTitle);
+                
+                // 添加组织
+                tissues.forEach(tissue => {
+                    const li = document.createElement('li');
+                    li.textContent = tissue;
+                    legendList.appendChild(li);
+                });
+                
+                // 添加分隔线
+                const separator = document.createElement('li');
+                separator.innerHTML = '<div style="text-align: center; padding: 10px; font-weight: bold; color: #4ecdc4;">🔬 组织/细胞分界 🔬</div>';
+                separator.style.borderLeft = 'none';
+                separator.style.background = 'rgba(78, 205, 196, 0.2)';
+                legendList.appendChild(separator);
+                
+                // 添加细胞类型标题
+                const cellTitle = document.createElement('li');
+                cellTitle.innerHTML = '<strong>🔬 细胞标记 (Cell Markers)</strong>';
+                cellTitle.style.background = 'rgba(78, 205, 196, 0.3)';
+                cellTitle.style.borderLeft = '4px solid #4ecdc4';
+                legendList.appendChild(cellTitle);
+                
+                // 添加细胞类型
+                cellTypes.forEach(cellType => {
+                    const li = document.createElement('li');
+                    li.textContent = cellType;
+                    legendList.appendChild(li);
+                });
+            }
+        });
+    </script>
+    <script>
+// 等待文档加载完成
+document.addEventListener('DOMContentLoaded', function() {
+    const speciesSelect = document.getElementById('species');
+    const stageSelect = document.getElementById('stage');
+    const legendList = document.getElementById('legendList');
+    const imageContainer = document.querySelector('.image-container img');
+    
+    // 扩展数据，包含更多物种和详细信息
+    const data = {
+        lamprey: {
+            adult: {
+                image: 'lamprey_adult.jpg',
+                tissues: [
+                    '鳃组织 (Gill Tissue) 🌊 - 呼吸功能，富含血管', 
+                    '肌肉组织 (Muscle Tissue) 💪 - 运动功能，条纹明显', 
+                    '神经系统 (Nervous System) 🧠 - 包括脑和脊髓', 
+                    '消化系统 (Digestive System) 🦴 - 从口到肛门的管道', 
+                    '生殖系统 (Reproductive System) 🌸 - 繁殖器官',
+                    '循环系统 (Circulatory System) ❤️ - 心脏和血管网络',
+                    '感觉器官 (Sensory Organs) 👁️ - 视觉、嗅觉和侧线系统',
+                    '内分泌腺 (Endocrine Glands) 🧬 - 激素分泌器官'
+                ],
+                cellTypes: [
+                    '神经元细胞 (Neurons) 🔬 - 神经信号传递', 
+                    '肌肉细胞 (Myocytes) 🏋️ - 收缩产生运动', 
+                    '上皮细胞 (Epithelial) 🧬 - 覆盖和保护组织', 
+                    '血细胞 (Blood Cells) 🩸 - 氧气运输和免疫', 
+                    '生殖细胞 (Germ Cells) 🌟 - 遗传物质传递',
+                    '胶质细胞 (Glial Cells) 🧠 - 支持神经元',
+                    '纤毛细胞 (Ciliated Cells) 🌊 - 推动水流',
+                    '分泌细胞 (Secretory Cells) 💧 - 产生粘液和酶'
+                ]
+            },
+            larva: {
+                image: 'lamprey_larva.jpg',
+                tissues: [
+                    '幼年鳃组织 (Larval Gill) 🌊 - 初步呼吸结构', 
+                    '发育中肌肉 (Developing Muscle) 🦴 - 未完全分化', 
+                    '原始神经 (Primitive Nerve) 🧠 - 基础神经系统', 
+                    '初期消化 (Early Digestive) 🦴 - 简单消化管', 
+                    '生殖前体 (Gonad Precursor) 🌸 - 未来生殖细胞',
+                    '幼年循环 (Larval Circulation) ❤️ - 基础心血管系统',
+                    '感觉原基 (Sensory Primordia) 👁️ - 感觉器官雏形',
+                    '内分泌前体 (Endocrine Precursor) 🧬 - 激素系统基础'
+                ],
+                cellTypes: [
+                    '幼年神经元 (Larval Neurons) 🔬 - 正在发育的神经细胞', 
+                    '未分化细胞 (Undifferentiated) 🧬 - 具有分化潜力', 
+                    '原始上皮 (Primitive Epithelium) 🧪 - 基础保护层', 
+                    '幼年血细胞 (Larval Blood) 🩸 - 早期循环细胞', 
+                    '干细胞 (Stem Cells) ⭐ - 多向分化能力',
+                    '前体细胞 (Progenitor Cells) 🧬 - 定向分化',
+                    '迁移细胞 (Migrating Cells) 🚶 - 正在移动的细胞',
+                    '分裂细胞 (Dividing Cells) 🧬 - 活跃增殖的细胞'
+                ]
+            }
+        },
+        zebrafish: {
+            adult: {
+                image: 'zebrafish_adult.jpg',
+                tissues: [
+                    '鳞片组织 (Scale Tissue) 🐠 - 保护身体表面', 
+                    '鳍组织 (Fin Tissue) 🎣 - 运动和平衡', 
+                    '神经系统 (Nervous System) 🧠 - 包括大脑和神经', 
+                    '消化系统 (Digestive System) 🦴 - 食物消化吸收', 
+                    '生殖系统 (Reproductive System) 🌸 - 产卵器官',
+                    '循环系统 (Circulatory System) ❤️ - 心脏和血液',
+                    '侧线系统 (Lateral Line) 👁️ - 水流感知',
+                    '鳔组织 (Swim Bladder) 🎈 - 浮力控制'
+                ],
+                cellTypes: [
+                    '色素细胞 (Chromatophores) 🎨 - 产生体色', 
+                    '鳞片细胞 (Scale Cells) 🐠 - 形成鳞片', 
+                    '神经细胞 (Neurons) 🧠 - 神经功能', 
+                    '肠道细胞 (Intestinal Cells) 🦴 - 消化吸收', 
+                    '生殖细胞 (Germ Cells) 🌟 - 繁殖',
+                    '血细胞 (Blood Cells) 🩸 - 循环功能',
+                    '上皮细胞 (Epithelial) 🧬 - 保护层',
+                    '肌肉细胞 (Muscle Cells) 💪 - 运动'
+                ]
+            },
+            larva: {
+                image: 'zebrafish_larva.jpg',
+                tissues: [
+                    '发育中鳍 (Developing Fins) 🎣 - 未完全形成', 
+                    '原始消化 (Primitive Digestive) 🦴 - 简单结构', 
+                    '神经管 (Neural Tube) 🧠 - 中枢神经前体', 
+                    '心脏原基 (Heart Primordium) ❤️ - 心脏雏形', 
+                    '生殖嵴 (Genital Ridge) 🌸 - 未来生殖腺',
+                    '眼泡 (Optic Vesicle) 👁️ - 眼睛发育',
+                    '听泡 (Otic Vesicle) 👂 - 内耳形成',
+                    '体节 (Somites) 🦴 - 肌肉和骨骼前体'
+                ],
+                cellTypes: [
+                    '快速分裂细胞 (Rapidly Dividing) 🧬 - 胚胎发育', 
+                    '神经嵴细胞 (Neural Crest) 🧠 - 多种组织前体', 
+                    '中胚层细胞 (Mesodermal) 🦴 - 肌肉骨骼前体', 
+                    '内胚层细胞 (Endodermal) 🦴 - 内脏前体', 
+                    '外胚层细胞 (Ectodermal) 🧬 - 表皮神经前体',
+                    '迁移细胞 (Migrating Cells) 🚶 - 定位到目标区域',
+                    '信号细胞 (Signaling Cells) 📡 - 发育指导',
+                    '前体细胞 (Progenitor Cells) 🧬 - 特定组织前体'
+                ]
+            }
+        }
+    };
+
+    // 添加更多物种选项
+    speciesSelect.innerHTML = `
+        <option value="lamprey">七鳃鳗 (Lamprey) 🐠</option>
+        <option value="zebrafish">斑马鱼 (Zebrafish) 🐟</option>
+    `;
+
+    // 初始化显示
+    updateDisplay(data.lamprey.adult);
+
+    // 添加物种和阶段变化事件监听
+    speciesSelect.addEventListener('change', updateContent);
+    stageSelect.addEventListener('change', updateContent);
+
+    function updateContent() {
+        const species = speciesSelect.value;
+        const stage = stageSelect.value;
+        
+        // 显示加载状态
+        showLoadingState();
+        
+        // 模拟数据加载延迟
+        setTimeout(() => {
+            if (data[species] && data[species][stage]) {
+                updateDisplay(data[species][stage]);
+            } else {
+                // 如果数据不存在，显示默认数据
+                updateDisplay(data.lamprey.adult);
+            }
+            hideLoadingState();
+        }, 800);
+    }
+
+    function updateDisplay(speciesData) {
+        // 更新图片
+       
+        // 更新标记列表
+        updateLegend(speciesData.tissues, speciesData.cellTypes);
+        
+        // 更新统计数据
+        updateStats(speciesData.tissues.length, speciesData.cellTypes.length);
+    }
+
+    function updateLegend(tissues, cellTypes) {
+        legendList.innerHTML = '';
+        
+        // 添加组织标题
+        const tissueTitle = document.createElement('li');
+        tissueTitle.innerHTML = '<strong>🧬 组织标记 (Tissue Markers)</strong>';
+        tissueTitle.style.background = 'rgba(255, 107, 107, 0.3)';
+        tissueTitle.style.borderLeft = '4px solid #ff6b6b';
+        tissueTitle.classList.add('legend-title');
+        legendList.appendChild(tissueTitle);
+        
+        // 添加组织
+        tissues.forEach(tissue => {
+            const li = document.createElement('li');
+            li.textContent = tissue;
+            li.classList.add('legend-item');
+            li.addEventListener('click', () => showDetailModal('组织', tissue));
+            legendList.appendChild(li);
+        });
+        
+        // 添加分隔线
+        const separator = document.createElement('li');
+        separator.innerHTML = '<div style="text-align: center; padding: 10px; font-weight: bold; color: #4ecdc4;">🔬 组织/细胞分界 🔬</div>';
+        separator.style.borderLeft = 'none';
+        separator.style.background = 'rgba(78, 205, 196, 0.2)';
+        legendList.appendChild(separator);
+        
+        // 添加细胞类型标题
+        const cellTitle = document.createElement('li');
+        cellTitle.innerHTML = '<strong>🔬 细胞标记 (Cell Markers)</strong>';
+        cellTitle.style.background = 'rgba(78, 205, 196, 0.3)';
+        cellTitle.style.borderLeft = '4px solid #4ecdc4';
+        cellTitle.classList.add('legend-title');
+        legendList.appendChild(cellTitle);
+        
+        // 添加细胞类型
+        cellTypes.forEach(cellType => {
+            const li = document.createElement('li');
+            li.textContent = cellType;
+            li.classList.add('legend-item');
+            li.addEventListener('click', () => showDetailModal('细胞', cellType));
+            legendList.appendChild(li);
+        });
+    }
+
+    function updateStats(tissueCount, cellCount) {
+        // 更新统计卡片
+        const statCards = document.querySelectorAll('.stat-card');
+        if (statCards.length >= 2) {
+            // 更新已标记细胞类型
+            statCards[0].querySelector('.stat-number').textContent = cellCount;
+            // 更新组织结构
+            statCards[1].querySelector('.stat-number').textContent = tissueCount;
+        }
+    }
+
+    function showLoadingState() {
+        // 创建加载指示器
+        const loadingOverlay = document.createElement('div');
+        loadingOverlay.id = 'loadingOverlay';
+        loadingOverlay.style.cssText = `
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            z-index: 10;
+        `;
+        
+        const spinner = document.createElement('div');
+        spinner.style.cssText = `
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #4ecdc4;
+            animation: spin 1s linear infinite;
+        `;
+        
+        loadingOverlay.appendChild(spinner);
+        imageContainer.parentElement.style.position = 'relative';
+        imageContainer.parentElement.appendChild(loadingOverlay);
+        
+        // 添加旋转动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function hideLoadingState() {
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        if (loadingOverlay) {
+            loadingOverlay.remove();
+        }
+    }
+
+    function showDetailModal(type, content) {
+        // 创建模态框
+        const modal = document.createElement('div');
+        modal.id = 'detailModal';
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        `;
+        
+        const modalContent = document.createElement('div');
+        modalContent.style.cssText = `
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 80%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+        `;
+        
+        const closeBtn = document.createElement('button');
+        closeBtn.textContent = '×';
+        closeBtn.style.cssText = `
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        `;
+        closeBtn.addEventListener('click', () => modal.remove());
+        
+        const title = document.createElement('h3');
+        title.textContent = `${type}详细信息`;
+        title.style.cssText = `
+            color: white;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+        `;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.textContent = content;
+        contentDiv.style.cssText = `
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        `;
+        
+        modalContent.appendChild(closeBtn);
+        modalContent.appendChild(title);
+        modalContent.appendChild(contentDiv);
+        modal.appendChild(modalContent);
+        
+        // 点击模态框外部关闭
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.remove();
+            }
+        });
+        
+        document.body.appendChild(modal);
+    }
+
+    // 添加图片点击放大功能
+    imageContainer.style.cursor = 'zoom-in';
+    imageContainer.addEventListener('click', function() {
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: zoom-out;
+        `;
+        
+        const enlargedImg = document.createElement('img');
+        enlargedImg.src = this.src;
+        enlargedImg.alt = this.alt;
+        enlargedImg.style.cssText = `
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
+        `;
+        
+        modal.appendChild(enlargedImg);
+        modal.addEventListener('click', () => modal.remove());
+        document.body.appendChild(modal);
+    });
+
+    // 添加搜索功能
+    const searchBox = document.createElement('div');
+    searchBox.innerHTML = `
+        <label for="searchInput" style="color: white; display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 1.1rem;">🔍 搜索标记:</label>
+        <input type="text" id="searchInput" placeholder="输入组织或细胞类型..." style="width: 100%; padding: 12px 15px; border: none; border-radius: 15px; background: rgba(255, 255, 255, 0.2); color: white; font-size: 1rem; margin-bottom: 1rem; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3);">
+    `;
+    
+    // 将搜索框插入到控制区域
+    const controls = document.querySelector('.controls');
+    controls.appendChild(searchBox);
+    
+    // 添加搜索功能
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const items = document.querySelectorAll('.legend-item');
+        
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                item.style.display = 'block';
+                item.style.background = 'rgba(78, 205, 196, 0.4)';
+                item.style.borderLeft = '4px solid #ff6b6b';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        // 如果没有搜索词，恢复原始样式
+        if (!searchTerm) {
+            items.forEach(item => {
+                item.style.display = 'block';
+                item.style.background = '';
+                item.style.borderLeft = '';
+            });
+        }
+    });
+});
+</script>
+
+<style>
+/* 添加一些额外的样式 */
+.legend-title {
+    cursor: default !important;
+}
+
+.legend-title:hover {
+    transform: none !important;
+    background: inherit !important;
+}
+
+.legend-item {
+    cursor: pointer;
+    transition: all 0.3s ease !important;
+}
+
+.legend-item:hover {
+    transform: translateX(10px) scale(1.02) !important;
+    box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4) !important;
+}
+
+/* 响应式设计增强 */
+@media (max-width: 768px) {
+    .legend-item:hover {
+        transform: translateX(5px) scale(1.01) !important;
+    }
+}
+
+/* 为统计数字添加动画 */
+.stat-number {
+    transition: all 0.5s ease;
+}
+
+/* 为选择框添加更多样式 */
+.controls select option {
+    background: #2a5298;
+    color: white;
+    padding: 10px;
+}
+</style>
+</body>
+</html>

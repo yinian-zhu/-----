@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenoSight Analytics - 基因组学特征分析平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #8ab4f8;
+            --primary-dark: #0d47a1;
+            --secondary: #00bcd4;
+            --accent: #ff4081;
+            --background: #ffffff;
+            --card-bg: #f8fafc;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+       /* 导航栏样式 */
+          .content {
+            max-width: 1200px;
+            padding: 40px;
+            color: rgb(94, 88, 182);
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(70, 65, 230, 0.629);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(196, 191, 191, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .navbar-brand {
+            padding: 15px 0;
+        }
+
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover img {
+            transform: rotate(10deg);
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 20px 18px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: rgb(100, 84, 181);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 220px;
+            background: rgba(57, 66, 229, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 10001;
+            padding: 8px 0;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: white;
+            border-left: 3px solid #4cc9f0;
+            padding-left: 25px;
+        }
+
+        .dropdown-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .dropdown-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .navbar-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                flex-direction: column;
+                background: rgba(30, 30, 40, 0.95);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                z-index: 10001;
+            }
+
+            .navbar-nav.active {
+                display: flex;
+            }
+
+            .nav-item {
+                width: 100%;
+            }
+
+            .nav-link {
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                width: 100%;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                box-shadow: none;
+                border: none;
+                border-radius: 0;
+                background: rgba(0, 0, 0, 0.2);
+                display: none;
+                margin-top: 0;
+            }
+
+            .nav-item:hover .dropdown-menu {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navbar {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* 悬浮效果增强 */
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        /* 不同分类的颜色强调 */
+        .nav-item:nth-child(1) .nav-link:hover { color: #4cc9f0; }
+        .nav-item:nth-child(2) .nav-link:hover { color: #f72585; }
+        .nav-item:nth-child(3) .nav-link:hover { color: #7209b7; }
+        .nav-item:nth-child(4) .nav-link:hover { color: #3a86ff; }
+        .nav-item:nth-child(5) .nav-link:hover { color: #38b000; }
+        .nav-item:nth-child(6) .nav-link:hover { color: #ff9e00; }
+        .nav-item:nth-child(7) .nav-link:hover { color: #e63946; }
+        .nav-item:nth-child(8) .nav-link:hover { color: #a8dadc; }
+        .nav-item:nth-child(9) .nav-link:hover { color: #f1faee; }
+
+        /* 导航栏滚动效果 */
+        .navbar.scrolled {
+            background: rgba(20, 20, 30, 0.9);
+            backdrop-filter: blur(25px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 下拉菜单分类颜色 */
+        .nav-item:nth-child(1) .dropdown-item:hover { border-left-color: #4cc9f0; }
+        .nav-item:nth-child(2) .dropdown-item:hover { border-left-color: #f72585; }
+        .nav-item:nth-child(3) .dropdown-item:hover { border-left-color: #7209b7; }
+        .nav-item:nth-child(4) .dropdown-item:hover { border-left-color: #3a86ff; }
+        .nav-item:nth-child(5) .dropdown-item:hover { border-left-color: #38b000; }
+        .nav-item:nth-child(6) .dropdown-item:hover { border-left-color: #ff9e00; }
+        .nav-item:nth-child(7) .dropdown-item:hover { border-left-color: #e63946; }
+        .nav-item:nth-child(8) .dropdown-item:hover { border-left-color: #a8dadc; }
+        .nav-item:nth-child(9) .dropdown-item:hover { border-left-color: #f1faee; }
+
+
+
+    
+
+        
+       
+
+        /* 页脚样式 */
+        footer {
+            background-color: var(--card-bg);
+            padding: 50px 0 30px;
+            margin-top: 50px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .table-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+
+
+
+         /* Search Container */
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto 1.5rem;
+            padding: 0 1rem;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #4b86b4; /* Match primary color */
+            border-radius: 12px; /* Rounded input */
+            background-color: rgba(255, 255, 255, 0.9); /* Slightly transparent white */
+            color: #2a4d69;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: #1a2a6c; /* Focus color */
+            box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.3);
+            background-color: white; /* Solid white on focus */
+        }
+
+        /* Table Container */
+        .table-container {
+            background: rgba(255, 255, 255, 0.95); /* Semi-transparent white bg */
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(90deg, #5c8bb0, #5466af); /* Gradient header */
+            color: white;
+        }
+
+        th {
+            padding: 1.25rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9; /* Zebra striping */
+        }
+
+        tbody tr:hover {
+            background-color: #e3f2fd; /* Hover effect */
+            transform: scale(1.01); /* Slight zoom on hover */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Highlighted text in search results */
+        .highlight {
+            background-color: #fff9c4; /* Yellowish highlight */
+            font-weight: bold;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        td {
+            padding: 1rem;
+            font-size: 0.95rem;
+        }
+
+        /* Pagination Styling */
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 1rem;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 0.75rem 1.25rem;
+            background: #4b86b4; /* Primary blue */
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .pagination a:hover {
+            background: #2a4d69; /* Darker blue on hover */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .pagination a.active {
+            background: #1a2a6c; /* Active page - darkest blue */
+            font-weight: bold;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.2);
+        }
+
+        select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #4b86b4; /* Match primary color */
+            border-radius: 8px;
+            background-color: white;
+            color: #2a4d69;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #1a2a6c; /* Focus color */
+            box-shadow: 0 0 0 3px rgba(26, 42, 108, 0.2);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .table-container {
+                padding: 1rem 0.5rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .pagination-controls {
+                flex-direction: column;
+            }
+
+            .pagination a {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            th, td {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.8rem;
+            }
+
+            .pagination a {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+            }
+        }
+     /* 页脚样式 */
+        .content {
+            flex: 1;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .content p {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #1a1f2e 0%, #2c3e50 100%);
+            color: #ecf0f1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 添加装饰性背景元素 */
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(52,152,219,0.03)"/></svg>');
+            background-size: cover;
+        }
+        
+        footer::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(46, 204, 113, 0.1) 0%, rgba(46, 204, 113, 0) 70%);
+            border-radius: 50%;
+            transform: translate(30%, 30%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 20px 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-widget {
+            position: relative;
+        }
+        
+        .footer-widget h4 {
+            color: #3498db;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-widget h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .footer-widget:hover h4::after {
+            width: 100%;
+        }
+        
+        .footer-widget p {
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            color: #bdc3c7;
+            font-size: 0.95rem;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            color: #ecf0f1;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .social-links a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .social-links a:hover::before {
+            left: 100%;
+        }
+        
+        .social-links a:hover {
+            background: #3498db;
+            transform: translateY(-5px) rotate(5deg);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .footer-widget address, .footer-widget p {
+            margin-bottom: 1rem;
+            color: #bdc3c7;
+            font-style: normal;
+        }
+        
+        .footer-widget ul {
+            list-style: none;
+        }
+        
+        .footer-widget ul li {
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 0;
+            transition: padding-left 0.3s ease;
+        }
+        
+        .footer-widget ul li:hover {
+            padding-left: 10px;
+        }
+        
+        .footer-widget ul li a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .footer-widget ul li a::before {
+            content: '›';
+            margin-right: 8px;
+            color: #3498db;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        
+        .footer-widget ul li:hover a::before {
+            transform: translateX(5px);
+        }
+        
+        .footer-widget ul li a:hover {
+            color: #3498db;
+        }
+        
+        .subscribe-form {
+            display: flex;
+            margin-top: 1.2rem;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subscribe-form input {
+            flex: 1;
+            padding: 1rem 1.2rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ecf0f1;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .subscribe-form input:focus {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .subscribe-form input::placeholder {
+            color: #95a5a6;
+        }
+        
+        .subscribe-form button {
+            padding: 0 1.5rem;
+            border: none;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .subscribe-form button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .subscribe-form button:hover {
+            background: linear-gradient(45deg, #2980b9, #27ae60);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subscribe-form button:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(40, 40);
+                opacity: 0;
+            }
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #95a5a6;
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .copyright::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #3498db, transparent);
+        }
+        
+        /* 浮动装饰元素 */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 20%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+        
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 15%;
+            left: 15%;
+            animation-delay: -10s;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            
+            .subscribe-form {
+                flex-direction: column;
+            }
+            
+            .subscribe-form input {
+                border-radius: 8px 8px 0 0;
+                margin-bottom: 0;
+            }
+            
+            .subscribe-form button {
+                border-radius: 0 0 8px 8px;
+                padding: 1rem;
+            }
+            
+            .floating-element {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="#">
+                    <img src="../img/制作七鳃鳗网站图标.png" alt="七鳃鳗数据网站">
+                </a>
+            </div>
+            
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a href="../index1.html" class="nav-link"><i class="fas fa-download"></i>首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-fish"></i>分类学</a>
+                    <div class="dropdown-menu">
+                        <a href="../分类学网页1.html" class="dropdown-item">分组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-dna"></i>基因组</a>
+                    <div class="dropdown-menu">
+                        <a href="基因学特征网页.html" class="dropdown-item">基因学特征</a>
+                        <a href="基因搜索网页.html" class="dropdown-item">基因搜索</a>
+                        <a href="基因注释网页.html" class="dropdown-item">基因注释</a>
+                        <a href="转座因子网页.html" class="dropdown-item">转座因子</a>
+                        <a href="基因家族网页.html" class="dropdown-item">基因家族</a>
+                        <a href="有丝分裂数据.html" class="dropdown-item">有丝分裂数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-chart-bar"></i>转录组</a>
+                    <div class="dropdown-menu">
+                        <a href="转录组数据网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="基因表达网页.html" class="dropdown-item">基因表达</a>
+                        <a href="基因网络网页.html" class="dropdown-item">基因网络</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-microscope"></i>单细胞</a>
+                    <div class="dropdown-menu">
+                        <a href="单细胞数据网页.html" class="dropdown-item">单细胞数据</a>
+                        <a href="细胞图谱网页.html" class="dropdown-item">细胞图谱</a>
+                        <a href="细胞标记网页.html" class="dropdown-item">细胞标记</a>
+                        <a href="单细胞基因表达网页.html" class="dropdown-item">单细胞基因表达</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-map"></i>空间地图</a>
+                    <div class="dropdown-menu">
+                        <a href="空间转录组网页.html" class="dropdown-item">空间转录组</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-code-branch"></i>演化发生学</a>
+                    <div class="dropdown-menu">
+                        <a href="宏联线分析.html" class="dropdown-item">宏联线分析</a>
+                        <a href="细胞类型进化.html" class="dropdown-item">细胞类型进化</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-star-of-life"></i>七鳃鳗特化性</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">适应性免疫系统</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">先天性免疫系统</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">免疫相关分子研究</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-download"></i>下载</a>
+                    <div class="dropdown-menu">
+                        <a href="基因组数据下载网页.html" class="dropdown-item">基因组数据</a>
+                        <a href="转录组数据下载网页.html" class="dropdown-item">转录组数据</a>
+                        <a href="单细胞数据下载网页.html" class="dropdown-item">单细胞数据</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-question-circle"></i>帮助</a>
+                    <div class="dropdown-menu">
+                        <a href="数据统计网页.html" class="dropdown-item">数据统计</a>
+                        <a href="数据网页.html" class="dropdown-item">数据</a>
+                        <a href="用户教程.html" class="dropdown-item">用户教程</a>
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                    </div>
+                </li>
+                   <li class="nav-item">
+                    <a href="DeepSeek问答.html" class="nav-link"><i class="fas fa-download"></i>DeepSeek问答</a>
+                </li>
+            </ul>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+
+                  <li class="nav-item dropdown">
+                    <a href="#" data-bs-toggle="dropdown" class="nav-link dropdown-toggle">帮助</a>
+                    <ul class="dropdown-menu">
+                     
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="分类学网页1.html"  class="dropdown-item ">数据统计</a>
+                       
+                      </li>
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="数据统计网页.html"  class="dropdown-item ">数据统计</a>
+                       
+                      </li>
+                      <li class="dropdown dropdown-submenu dropend">
+                        <a href="数据网页.html"  class="dropdown-item ">数据</a>
+                       
+                      </li>
+                      <li class="nav-item">
+                        <a href="./pricing.html" class="dropdown-item">用户教程</a>
+                      </li>
+                      <li class="nav-item">
+                        <a href="常见问题网页.html" class="dropdown-item">常见问题</a>
+                      </li>
+                    </ul>
+                      
+                    </li>
+                      <div class="dropdown-menu dropdown-lg">
+                    </li>
+                        </li>
+                  </ul>
+                    </li>
+                  </ul>
+                  <!-- /.navbar-nav -->
+                  <div class="offcanvas-footer d-lg-none">
+                    
+                      <nav class="nav social social-white mt-4">
+                        <a href="#"><i class="uil uil-twitter">
+                          </i></a>
+                        <a href="#"><i class="uil uil-facebook-f">
+                          </i></a>
+                        <a href="#"><i class="uil uil-dribbble">
+                          </i></a>
+                        <a href="#"><i class="uil uil-instagram">
+                          </i></a>
+                        <a href="#"><i class="uil uil-youtube">
+                          </i></a>
+                      </nav>
+                      <!-- /.social -->
+                  </div>
+                </div>
+                  <!-- /.offcanvas-footer -->
+              </div>
+                <!-- /.offcanvas-body -->
+        </div>
+              <!-- /.navbar-collapse -->
+              
+              <!-- /.navbar-other -->
+  </div>
+            <!-- /.container -->
+          
+      
+
+        <!-- 数据表格 -->
+          <!-- Search Input -->
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="在 '源' 列中搜索...">
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>基因组大小 (Mb)</th>
+                    <th>基因编号</th>
+                    <th>支架 N50 (bp)</th>
+                    <th>源</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 表格内容将通过JavaScript动态填充 -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-controls">
+        <div class="pagination">
+            <!-- 分页链接将通过JavaScript动态插入 -->
+        </div>
+        <select id="itemsPerPageSelect">
+            <option value="10">10个/页</option>
+            <option value="20">20个/页</option>
+            <option value="40">40个/页</option>
+            <option value="60">60个/页</option>
+        </select>
+    </div>
+
+   
+
+
+
+
+
+    </main>
+
+     <!-- 页脚 -->
+    <footer>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-widget">
+                    <h4>关于我们</h4>
+                    <p>七鳃鳗数据平台致力于提供全面、准确的七鳃鳗基因组学、转录组学和演化发生学数据资源。</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="footer-widget">
+                    <h4>联系我们</h4>
+                    <address>中国·辽宁</address>
+                    <p>2893625003@qq.com</p>
+                    <p>电话: +86 XXX-XXXX-XXXX</p>
+                </div>
+                <div class="footer-widget">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="#">网站地图</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">使用条款</a></li>
+                        <li><a href="#">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-widget">
+                    <h4>订阅更新</h4>
+                    <p>订阅我们的新闻通讯，获取最新的七鳃鳗研究进展和数据更新。</p>
+                    <form class="subscribe-form">
+                        <input type="email" placeholder="输入您的邮箱">
+                        <button type="submit">订阅</button>
+                    </form>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 七鳃鳗数据网站. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+ 
+     <script>
+        // 示例数据
+        const data = [
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的程序集V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的汇编版本6加ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl的assembly LinAna1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI的程序集V2.0' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ISO1MT' },
+            { size: '333.28', genes: '32,175', n50: '188,402', source: 'Ensembl V1.0' },
+            { size: '143.73', genes: '17,484', n50: '25,286,936', source: 'NCBI ' },
+        ];
+         
+        let itemsPerPage = 10; // 默认每页显示的项数
+        let currentPage = 1; // 当前页码
+        let totalPages = Math.ceil(data.length / itemsPerPage); // 总页数
+        let currentSearchTerm = ''; // 当前搜索词
+
+        // 获取DOM元素
+        const tableBody = document.querySelector('tbody');
+        const pagination = document.querySelector('.pagination');
+        const searchInput = document.getElementById('searchInput');
+        const itemsPerPageSelect = document.getElementById('itemsPerPageSelect');
+
+        function highlightText(text, term) {
+            if (!term) return text; // 如果没有搜索词，直接返回原文本
+            const regex = new RegExp(`(${term})`, 'gi'); // 全局、不区分大小写
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function renderTable(paginatedData) {
+            tableBody.innerHTML = ''; // 清空当前表格内容
+
+            paginatedData.forEach(row => {
+                const tr = document.createElement('tr');
+                // 使用highlightText函数处理每一列的显示文本
+                tr.innerHTML = `
+                    <td>${row.size}</td>
+                    <td>${row.genes}</td>
+                    <td>${row.n50}</td>
+                    <td>${highlightText(row.source, currentSearchTerm)}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function renderPagination() {
+            pagination.innerHTML = ''; // 清空当前分页内容
+
+            for (let i = 1; i <= totalPages; i++) {
+                const a = document.createElement('a');
+                a.textContent = i;
+                a.className = i === currentPage ? 'active' : '';
+                a.onclick = () => loadPage(i);
+                pagination.appendChild(a);
+            }
+        }
+
+        function loadPage(pageNumber) {
+            currentPage = pageNumber;
+            // 重新应用过滤和分页
+            const filteredData = currentSearchTerm ? data.filter(item => item.source.toLowerCase().includes(currentSearchTerm.toLowerCase())) : data;
+            totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            // 确保页码在有效范围内
+            if (currentPage > totalPages && totalPages > 0) {
+                currentPage = totalPages;
+            }
+            const paginatedData = paginate(filteredData, itemsPerPage, currentPage);
+            renderTable(paginatedData);
+            renderPagination();
+        }
+
+        function paginate(array, page_size, page_number) {
+            return array.slice((page_number - 1) * page_size, page_number * page_size);
+        }
+
+        // 搜索功能
+        searchInput.addEventListener('input', function(e) {
+            currentSearchTerm = e.target.value.trim(); // 更新当前搜索词
+            currentPage = 1; // 搜索时重置到第一页
+            loadPage(1); // 重新加载
+        });
+
+        // 监听每页显示项数的选择变化
+        itemsPerPageSelect.addEventListener('change', function(e) {
+            itemsPerPage = parseInt(e.target.value);
+            if (data.length < itemsPerPage) {
+                itemsPerPage = data.length; // 如果数据项少于每页显示项，则设置为数据项数
+            }
+            currentPage = 1; // 重置为第一页
+            loadPage(1); // 重新加载
+        });
+
+        // 初始化页面
+        loadPage(1);
+    </script>
+  
+   
+  </body>
